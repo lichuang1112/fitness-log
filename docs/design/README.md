@@ -11,7 +11,7 @@ Owner: lichuang1112 (design / QA). Scope: [DQ-01](https://github.com/lichuang111
 | `tokens.json` | Machine-readable tokens, the source of truth for the build |
 | `tokens.md` | Human-readable token tables + rules (if they disagree, `tokens.json` wins) |
 
-Regenerate the images with `make_wireframes.py` in the repo root (needs Pillow + Segoe UI fonts). The script is the source of truth for the wireframes; edit it and re-run rather than editing the PNG.
+Regenerate the images with `make_wireframes.py` in this folder (Python 3 + Pillow + Segoe UI fonts on Windows). The script is the source of truth for the wireframes; edit it and re-run rather than editing the PNG.
 
 ## How to read the wireframes
 
