@@ -10,6 +10,8 @@ Owner: lichuang1112 (design / QA). Scope: [DQ-01](https://github.com/lichuang111
 | `navigation.png` | Screen graph: solid = P0 paths, dashed = P1 |
 | `tokens.json` | Machine-readable tokens, the source of truth for the build |
 | `tokens.md` | Human-readable token tables + rules (if they disagree, `tokens.json` wins) |
+| `states.md` | Loading / empty / error states and the approved copy deck |
+| `make_wireframes.py` | Generator for the two PNGs above |
 
 Regenerate the images with `make_wireframes.py` in this folder (Python 3 + Pillow + Segoe UI fonts on Windows). The script is the source of truth for the wireframes; edit it and re-run rather than editing the PNG.
 
