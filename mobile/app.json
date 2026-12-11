@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Fitness Log",
+    "slug": "fitness-log",
+    "scheme": "fitnesslog",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F2E9D7",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#F2E9D7",
+      "resizeMode": "contain"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ie.mu.fitnesslog"
+    },
+    "android": {
+      "package": "ie.mu.fitnesslog",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#F2E9D7"
+      }
+    },
+    "plugins": ["expo-router", "expo-secure-store", "expo-font"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
