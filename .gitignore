@@ -1,0 +1,48 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# native builds
+android/
+ios/
+
+# server / database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+server/data/
+
+# environment
+.env
+.env.*
+!.env.example
+
+# logs / coverage
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+*.lcov
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# misc
+*.log
