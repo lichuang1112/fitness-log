@@ -59,6 +59,10 @@ Rules: email must be valid and unique; password ≥ 8 characters; display name 1
 
 All routes below require a token and only touch the caller's rows.
 
+Exercise names are free text and stored exactly as entered. All matching — the `exercise` list
+filter, `/last`, PR detection and `topExercises` grouping — is **case-insensitive**, so
+`Bench Press` and `bench press` behave as the same exercise.
+
 ### Workout object
 
 ```json
