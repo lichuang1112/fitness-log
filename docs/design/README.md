@@ -1,50 +1,90 @@
-# Design — wireframes and tokens (v1)
+# Design — Fitness Log v1.1 · Editorial
 
-Owner: lichuang1112 (design / QA). Scope: [DQ-01](https://github.com/lichuang1112/fitness-log/issues/24) six wireframes + navigation, [DQ-02](https://github.com/lichuang1112/fitness-log/issues/25) token table. Component library is week 2, not here.
+> **方向已定：Editorial。** 暖纸 + 墨黑 + 朱红，衬线只用于标题和数字。
+> 冻结时间 2026-12-11，对应 issue [DQ-01 #24](https://github.com/lichuang1112/fitness-log/issues/24) 与 [DQ-02 #25](https://github.com/lichuang1112/fitness-log/issues/25)。
+> 旧的暗色主题（v1.0）作废，暗色作为 P2 功能降级到 Profile > Appearance，token 已预留。
 
-## What is in this folder
+## 文件
 
-| File | What it is |
+| 文件 | 内容 |
 |---|---|
-| `wireframes.png` | Six lo-fi screens (390×844 frames, shown at 380×800) with captions |
-| `navigation.png` | Screen graph: solid = P0 paths, dashed = P1 |
-| `tokens.json` | Machine-readable tokens, the source of truth for the build |
-| `tokens.md` | Human-readable token tables + rules (if they disagree, `tokens.json` wins) |
-| `states.md` | Loading / empty / error states and the approved copy deck |
-| `prototype.html` | Clickable prototype of the six screens — single file, no build, open it in a browser |
-| `preview-*.png` | 1× screenshots of four prototype screens, for the review and the report |
-| `make_wireframes.py` | Generator for the two PNGs above |
+| `wireframes.png` | 六个页面线框（结构层），已套 Editorial 色 |
+| `navigation.png` | 页面跳转图，P0 = 实线，P1 = 虚线 |
+| `prototype-v4.html` | 可点击高保真原型；顶部切换五个探索方向，正式方向是 Editorial |
+| `previews/01-login.png` … `06-profile.png` | 六张 Editorial 定稿截图，报告和 README 直接引用 |
+| `tokens.json` | 唯一事实来源（颜色/字号/间距/组件/无障碍），v1.1.0 |
+| `tokens.md` | token 的人读版本 + 提测自检清单 |
 
-Open `prototype.html` to click through login, Home, Add, Detail and Profile with the real dark palette and lime accent. It is a design reference, not the deliverable — the app is React Native, and the prototype exists so the Friday review and the usability test have something to tap before the build lands.
+## 为什么是 Editorial
 
-Regenerate the images with `make_wireframes.py` in this folder (Python 3 + Pillow + Segoe UI fonts on Windows). The script is the source of truth for the wireframes; edit it and re-run rather than editing the PNG.
+1. **和同类拉开差距**：健身 App 默认是暗色 + 荧光绿（我们最初的 v1 也是），评委一眼看过十几个同类；暖纸 + 衬线的编辑部风在同类里几乎没有。
+2. **数据更好读**：纸底上墨黑数字对比度 16:1，细线表格让组数/重量排成真正的表格，而不是卡片堆。
+3. **只用一种强调色**：朱红 `#E23A21` 只出现在激活 tab、品牌斜体、涨跌和删除；其余全靠字重和留白分层。
+4. **实现成本可控**：只多一个字体文件（约 90KB），没有渐变、没有毛玻璃、没有复杂阴影。
 
-## How to read the wireframes
+## 颜色
 
-- Frames are deliberately grey. Colour is defined only in `tokens.json` — the dark theme + lime accent is applied at build time.
-- Captions under each frame state the rule that screen must satisfy, not just its name.
-- Dashed boxes inside a frame are P1 and out of scope for v1 (e.g. the weekly volume chart on Home).
-- `*` after a label means required. Add Workout is the only non-auth form in the app; the other screens are read-only in v1.
+| Token | 值 | 用途 |
+|---|---|---|
+| `bg` | `#F2E9D7` | 页面纸底 |
+| `surface` / `surfaceAlt` | `#FDF8EC` / `#FBF5E7` | 卡片 / 分组表单 |
+| `ink` | `#171006` | 文字、主按钮 |
+| `muted` / `faint` | `#6C5D45` / `#9E8F73` | 次要文字 / 装饰 |
+| `line` / `lineStrong` | `#E4D7BE` / `#C6B594` | hairline / 结构线 |
+| `accent` | `#E23A21` | 唯一强调色（朱红） |
 
-## Screen map
+## 字体
 
-| # | Screen | Core content | P0 rule |
-|---|---|---|---|
-| 01 | Login | email + password, forgot link, create account | no social login |
-| 02 | Register | name + email + password | routes to Home on success |
-| 03 | Home | week tiles, recent three workouts, add FAB | empty state must show a CTA, never a blank list |
-| 04 | Add workout | exercise, date, sets, reps, weight, notes | four required fields, notes optional, save disabled until valid |
-| 05 | Workout detail | set log, volume, notes, edit/delete | delete needs a confirm sheet |
-| 06 | Profile | stats, settings rows, log out | read-mostly in v1 |
+| 角色 | 字体 | 用途 |
+|---|---|---|
+| Display | **Instrument Serif** 400 / 400 Italic | 品牌字、页面大标题、统计数字 |
+| Body | **Inter** 400–700 | 所有界面文字 |
+| 数字 | Instrument Serif + `tabular-nums` | 容量、组数、重量 |
 
-## Figma
+> 衬线**只**用于 display 和数字；界面文字一律 Inter。斜体只给品牌第二行 `Log` 和对比词。
 
-There is no shared Figma file yet. If you need one, drag `wireframes.png` into a Figma frame and rebuild the six frames at 390×844 — but the PNG is the review artefact for week 1, and the Friday review happens on it. Do not design past the wireframes before the Friday review; the point of the review is to catch layout problems before the build.
+## 六个页面
 
-## Review checklist (Friday)
+| # | 页面 | 说明 |
+|---|---|---|
+| 01 | Login | 品牌字 `Fitness / Log`，只是入口 |
+| 02 | Register | 白名单字段：displayName / email / password |
+| 03 | Home | 本周摘要 + 最近训练；周/月分段控件；中间「＋」进录入 |
+| 04 | Add workout | 唯一非鉴权表单；分组卡 + 底部固定保存 |
+| 05 | Workout detail | 总容量、组记录、备注；Edit / Delete |
+| 06 | Profile | 累计数据、设置入口、登出 |
 
-- [ ] Every P0 screen is represented and reachable in ≤ 2 taps from Home.
-- [ ] Add Workout field order matches the API (`exercise`, `sets`, `reps`, `weight`, `date`, `notes`).
-- [ ] Empty states are specified for Home (no workouts) and Profile (no stats).
-- [ ] Nothing in the frames needs a colour not present in `tokens.json`.
-- [ ] Mobile dev confirms every component is buildable with the token primitives.
+预览：`previews/01-login.png` … `previews/06-profile.png`。
+
+## 交互约定（Mobbin / Dribbble 同款模式）
+
+| 位置 | 约定 |
+|---|---|
+| Tab bar | 中间圆形「＋」常驻，直接进 New session；Home / Profile 两侧 |
+| Home | `This week / Month` 分段控件，Month 为 P1（禁用但可见） |
+| Add | 左上 Cancel、右上无提交；底部固定主按钮；字段分三组 |
+| 详情 | 删除是破坏性操作，必须二次确认；返回不丢草稿 |
+| 反馈 | 保存成功：底部 toast「Logged · Bench Press 12×60」2.4s |
+| 空态 | 无记录时标题用 `display.m`，配一句「Log your first set」和主按钮 |
+
+## 状态与无障碍
+
+- Loading：骨架屏，卡片轮廓用 `line` 色，不用 spinner。
+- Empty：display 标题 + 一句解释 + 主按钮。
+- Error：字段级红字 + 顶栏 toast；错误码按 `docs/api.md`。
+- Offline：顶部细条「Offline — your last session is cached」。
+- 触控目标 ≥ 44×44；列表行 56；对比度见 `tokens.md` 第 6 节。
+
+## 交给移动端的落地清单
+
+1. `expo-font` + `@expo-google-fonts/instrument-serif`（400 + 400 italic），加载完成前用 Georgia 兜底。
+2. 颜色/字号/间距全部从 `tokens.json` 取，不许在组件里写字面量。
+3. 日/周格式用 `Intl.DateTimeFormat('en-GB')`，不要手写 `Thu, Dec 11`。
+4. 删除二次确认用 ActionSheet，不用 Alert（iOS 上 Alert 太重）。
+5. 字体引入算依赖变更，需先在 issue [#13](https://github.com/lichuang1112/fitness-log/issues/13) 同步。
+
+## 已知取舍
+
+- **没有 Figma 文件**：原型是单个 HTML，评审用 `prototype-v4.html`，交付给开发的是 token + 截图。组里没有 Figma 席位，不为此单独买。
+- **P1 图表占位**：Home 保留虚线框「weekly volume chart — P1」，避免评委以为漏做。
+- **暗色主题**：P2，token 已冻结但本轮不实现。

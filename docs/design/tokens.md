@@ -1,93 +1,81 @@
-# Design tokens — v1.0.0
+# Fitness Log · Design Tokens（v1.1 · Editorial）
 
-Machine-readable source of truth: [`tokens.json`](tokens.json). This page is the human-readable version for review; if the two disagree, `tokens.json` wins and this page is wrong.
+> 方向已定：**Editorial** 暖纸 + 墨黑 + 朱红。`docs/design/tokens.json` 是唯一事实来源，本文是给人看的版本。
+> 改动记录：v1.0 的暗色 / lime 方案作废；暗色主题降级为 P2。
 
-Scope: dark theme is the product default. Light theme values are listed for P2 only — do not implement light mode in v1.
+## 1. 颜色
 
-## Color (dark)
-
-| Token | Value | Use |
+| Token | 值 | 用在哪 |
 |---|---|---|
-| `color.dark.bg` | `#0E1110` | App background |
-| `color.dark.surface` | `#171B19` | Cards, list containers |
-| `color.dark.surfaceRaised` | `#212724` | Inputs, stat tiles, pills |
-| `color.dark.surfaceSunken` | `#0A0D0C` | Bottom sheets, modals |
-| `color.dark.border` | `#2C3531` | 1px dividers and card outlines |
-| `color.dark.borderStrong` | `#3A4741` | Focused/hovered outlines |
-| `color.dark.text` | `#F3F6F4` | Primary text |
-| `color.dark.textMuted` | `#9BA6A1` | Secondary text, meta lines |
-| `color.dark.textFaint` | `#6C7772` | Placeholders, disabled |
-| `color.dark.accent` | `#C9F45A` | Primary CTA, active tab, streak, charts |
-| `color.dark.accentPressed` | `#B4DC46` | Pressed state of any accent surface |
-| `color.dark.onAccent` | `#10160B` | Text/icon on accent |
-| `color.dark.accentSoft` | `#C9F45A1F` | Tint behind accent icons |
-| `color.dark.success` | `#46D39A` | Saved state, PR badge |
-| `color.dark.warning` | `#F2C14E` | Unsaved changes |
-| `color.dark.danger` | `#FF6B6B` | Delete, validation errors |
+| `bg` | `#F2E9D7` | 页面底、tab bar 底 |
+| `surface` | `#FDF8EC` | 卡片 |
+| `surfaceAlt` | `#FBF5E7` | 分组卡（表单） |
+| `ink` | `#171006` | 标题、正文、主按钮底 |
+| `muted` | `#6C5D45` | 次要文字（≥13px 才可用） |
+| `faint` | `#9E8F73` | 分隔符上的微文字、禁用态（仅装饰） |
+| `line` / `lineStrong` | `#E4D7BE` / `#C6B594` | hairline / 结构线 |
+| `accent` | `#E23A21` | 唯一的强调色：激活 tab、品牌斜体、涨跌标记 |
+| `accentSoft` | `rgba(226,58,33,.12)` | chip 底 |
+| `ok` / `info` | `#0B6B43` / `#1B2FA8` | 新 PR / P1 标记 |
 
-Chart series: `series1 #C9F45A`, `series2 #6C8EF5`, `series3 #B58CFF`, `grid #2C3531`.
+规则：一屏只用**一个**强调色；语义色只允许出现在 PR、错误、P1 三处。
 
-Rules:
+## 2. 字体
 
-- Accent is not a text color. Use `onAccent` on accent surfaces, `accent` only for icons, labels of 13px+, and chart strokes.
-- Never place `textMuted` on `surfaceRaised` for body copy — it is only for meta lines.
-- One accent surface per screen. A screen with two lime buttons is a design bug.
+| 角色 | 字体 | 说明 |
+|---|---|---|
+| Display | **Instrument Serif** 400（含 Italic） | 只给品牌字、页面大标题、统计数字 |
+| Body | **Inter** 400 / 500 / 600 / 700 | 所有界面文字 |
+| Mono | `ui-monospace` | 训练容量、日志等数字列（选配） |
 
-## Typography
-
-Family: Inter, falling back to the platform sans. Numbers in stats use tabular figures (`font-variant-numeric: tabular-nums`).
-
-| Style | Size / line | Weight | Use |
+| Token | 字号 / 行高 | 字重 | 用例 |
 |---|---|---|---|
-| `display` | 32 / 38 | 700 | Marketing-style headers only |
-| `h1` | 24 / 30 | 700 | Screen title (Home "Your week") |
-| `h2` | 20 / 26 | 600 | Section headers |
-| `title` | 17 / 24 | 600 | Card titles, buttons |
-| `body` | 15 / 22 | 400 | Default text |
-| `bodyStrong` | 15 / 22 | 600 | List row titles |
-| `caption` | 13 / 18 | 400 | Meta lines, helper text |
-| `micro` | 11 / 14 | 500 | Uppercase labels (`EMAIL`, `SETS *`) |
-| `numeric` | 24 / 28 | 700 | Stat values |
+| `display.xl` | 52 / 1.0 | 400 serif | 登录页 `Fitness / Log` |
+| `display.l` | 40 / 1.05 | 400 serif | Home `This week` |
+| `display.m` | 30 / 1.15 | 400 serif | 详情页运动名、空状态 |
+| `numeric` | 34 / 1.0 | 400 serif + tabular | 总容量、组数 |
+| `title` | 26 / 1.2 | 700 | 区块标题 |
+| `headline` | 20 / 1.3 | 600 | 列表主文案 |
+| `body` | 16 / 1.5 | 400 | 正文、输入值 |
+| `small` | 13 / 1.45 | 500 | 辅助说明 |
+| `micro` | 11 / 1.2，字距 1.8，大写 | 600 | 字段名、ticker、眉题 |
 
-## Spacing
+三条硬规则：
 
-4px base scale: `0 4 8 12 16 20 24 32 40 48 64` (`space.1` … `space.16`).
+1. 衬线只出现在 display 和数字，界面文字一律 Inter。
+2. 斜体只给品牌第二行 `Log` 和「对比词」（如 *best week*），不要整句斜体。
+3. 数字用 tabular-nums，切页时不跳位。
 
-Layout constants: screen padding `20`, card padding `16`, gap between cards `12`, section gap `24`.
+## 3. 间距 / 圆角 / 尺寸
 
-## Radius, size, motion
+- 间距：`4 8 12 16 20 24 32 40 48 64`，页面左右边距固定 **20**。
+- 圆角：`10`（小控件）、`18`（卡片）、`24`（大卡）、`999`（按钮 / chip）；分割线圆角 `0`。
+- 屏幕基准：390 × 844；触控区最小 **44×44**，列表行 **56**，输入框 / 按钮高 **56**，tab bar **92**（中间圆形 + 56）。
 
-| Group | Tokens |
+## 4. 层级与动效
+
+- Editorial **不用投影**：层级靠 1px hairline + 纸底 `surface`。
+- 唯一例外：底部固定按钮条可用 `0 -8px 24px rgba(23,16,6,.06)`。
+- 缓动 `cubic-bezier(.2,.7,.3,1)`；时长 `140 / 240 / 380`。
+- ticker 26s 循环，`prefers-reduced-motion` 时暂停；页面切换 240ms 位移 8px + 淡入。
+
+## 5. 组件速查
+
+| 组件 | 关键值 |
 |---|---|
-| Radius | `xs 8` · `sm 12` · `md 16` · `lg 20` · `xl 28` · `pill 999` |
-| Sizes | control `52` · controlSmall `44` · tabBar `64` · avatar `40` · avatarLg `64` · fab `56` · icon `20` |
-| Motion | fast `120ms` · base `200ms` · slow `320ms` · ease `cubic-bezier(0.2, 0, 0, 1)` · press scale `0.97` |
-| Elevation | `sm 0 1px 2px rgba(0,0,0,.24)` · `md 0 8px 24px rgba(0,0,0,.32)` · `lg 0 16px 48px rgba(0,0,0,.40)` |
+| 主按钮 | 墨黑底、纸色字、56 高、pill、按下 `opacity .88` |
+| 次按钮 | 透明底、`1px lineStrong`、56 高 |
+| 输入框 | 透明底、只有下边线、label 用 `micro`、聚焦时下边线变 `ink` |
+| 分组卡 | `surfaceAlt` + `1px line` + 18 圆角 + 内部 1px 分割 |
+| 分段控件 | 32 高、pill、选中墨黑底纸字 |
+| 步进器 | 56 高、`rgba(23,16,6,.05)` 底、10 圆角 |
+| Tab bar | 1px 顶线、激活 `accent`、中心圆形主操作墨黑 |
+| Toast | 墨黑底、纸字、10 圆角、2.4s |
 
-## Components
+## 6. 提测前的自检（给 B 和 C）
 
-| Component | Spec |
-|---|---|
-| Button primary | height 52, radius 16, bg `accent`, text `onAccent` at `title`, full width on auth and Add |
-| Button secondary | height 52, radius 16, transparent bg, 1.5px `border`, text `text` |
-| Input | height 52, radius 12, bg `surfaceRaised`, border `border`, label `micro` above, placeholder `textFaint`, error border `danger` |
-| Card | bg `surface`, 1px `border`, radius 20, padding 16 |
-| List row | height 56, title `bodyStrong`, meta `caption`, divider `border` at 16px inset |
-| Tab bar | height 64 (+ safe area), active `accent`, inactive `textFaint`, label `micro` |
-| FAB | 56, radius pill, bg `accent`, icon `onAccent` |
-| Stat tile | bg `surfaceRaised`, radius 16, value `title`, label `micro` |
-| Streak pill | height 24, radius pill, bg `surfaceRaised`, text `accent` |
-
-## Accessibility
-
-- Minimum touch target 44×44, including icon-only back and overflow.
-- Contrast: text on bg ≥ 7:1, muted on bg ≥ 4.5:1; accent is never body text.
-- Dynamic type: layout must survive a 130% system scale — no fixed-height text rows.
-- Respect reduce-motion: springs become 120ms fades.
-- Every destructive action (delete workout, log out) needs a confirm sheet, not a toast-with-undo.
-
-## Not in v1
-
-- Light theme, custom accent colors, and font choices.
-- Charts beyond the Home summary tiles (P1).
-- Component library beyond the primitives above (built in week 2).
+- [ ] 所有颜色、字号、间距都能在 `tokens.json` 里找到来源，代码里没有新的字面量。
+- [ ] 屏幕宽度 320 时标题不截断；200% 字号下不重叠。
+- [ ] 触控目标全部 ≥ 44；列表整行可点。
+- [ ] PR / 涨跌不只靠颜色表达。
+- [ ] `prefers-reduced-motion` 下没有无限动画。
