@@ -11,7 +11,11 @@ Owner: lichuang1112 (design / QA). Scope: [DQ-01](https://github.com/lichuang111
 | `tokens.json` | Machine-readable tokens, the source of truth for the build |
 | `tokens.md` | Human-readable token tables + rules (if they disagree, `tokens.json` wins) |
 | `states.md` | Loading / empty / error states and the approved copy deck |
+| `prototype.html` | Clickable prototype of the six screens — single file, no build, open it in a browser |
+| `preview-*.png` | 1× screenshots of four prototype screens, for the review and the report |
 | `make_wireframes.py` | Generator for the two PNGs above |
+
+Open `prototype.html` to click through login, Home, Add, Detail and Profile with the real dark palette and lime accent. It is a design reference, not the deliverable — the app is React Native, and the prototype exists so the Friday review and the usability test have something to tap before the build lands.
 
 Regenerate the images with `make_wireframes.py` in this folder (Python 3 + Pillow + Segoe UI fonts on Windows). The script is the source of truth for the wireframes; edit it and re-run rather than editing the PNG.
 
