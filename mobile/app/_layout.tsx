@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SessionProvider, useSession } from '../src/store/session';
+import { ToastProvider } from '../src/components/Toast';
 import { ThemeProvider, palette, space, useTheme } from '../src/theme';
 
 /**
@@ -58,8 +59,8 @@ function RootNavigator() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen
-        name="add"
-        options={{ headerShown: true, title: 'New session', presentation: 'modal' }}
+        name="workout/new"
+        options={{ headerShown: false, presentation: 'modal' }}
       />
       <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: 'Session' }} />
     </Stack>
@@ -72,8 +73,10 @@ export default function RootLayout() {
       <SessionProvider>
         <ThemeProvider>
           <SafeAreaProvider>
-            <StatusBar style="dark" />
-            <RootNavigator />
+            <ToastProvider>
+              <StatusBar style="dark" />
+              <RootNavigator />
+            </ToastProvider>
           </SafeAreaProvider>
         </ThemeProvider>
       </SessionProvider>

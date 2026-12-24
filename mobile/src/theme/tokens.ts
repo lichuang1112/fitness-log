@@ -28,6 +28,7 @@ export const palette = {
     okBg: '#E4EFE3',
     btnBg: '#171006',
     btnInk: '#F2E9D7',
+    stepperBg: 'rgba(23, 16, 6, 0.05)',
   },
   /** P2 only: Profile > Appearance. Values frozen, not implemented in v1. */
   dark: {
@@ -48,6 +49,7 @@ export const palette = {
     okBg: '#1B2B22',
     btnBg: '#F2E9D7',
     btnInk: '#14110C',
+    stepperBg: 'rgba(242, 233, 215, 0.08)',
   },
 } as const;
 
