@@ -1,122 +1,276 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
-import { Card, Chip, Screen } from '../../src/components/ui';
-import { useSession } from '../../src/store/session';
+import { Button, Card, Screen } from '../../src/components/ui';
+import { HomeSkeleton } from '../../src/features/home/HomeSkeleton';
+import { VolumeBars } from '../../src/features/home/VolumeBars';
+import { WorkoutRow } from '../../src/features/home/WorkoutRow';
+import { useHomeData } from '../../src/features/home/useHomeData';
+import { formatNumber, sessionLine, sessionVolume } from '../../src/lib/format';
+import { weekLabel } from '../../src/lib/dates';
 import { radius, size, space } from '../../src/theme/tokens';
 import { useTheme } from '../../src/theme/ThemeProvider';
 
 /**
- * Home — MO-03 owns the numbers and the list.
+ * Home — MO-03.
  *
- * The shell follows the frozen Home design: a week eyebrow, the serif "This week"
- * headline, the ink ticker strip, the volume card, two stat tiles, the ink latest
- * session card and the sessions list. Everything is zeroed until BE-06 and MO-03
- * land, and the copy says so instead of pretending to have data.
+ * One FlatList owns the whole screen so the recent sessions scroll under the sticky
+ * summary: the header is the weekly summary (stats from GET /api/workouts/stats), the
+ * rows are GET /api/workouts at 20 per page with infinite scroll, and pulling down
+ * refetches both. Loading shows a skeleton, failure shows a retry, and an empty log
+ * offers the CTA that opens the Add form.
  */
 export default function HomeScreen() {
   const { colors, type, fonts } = useTheme();
-  const { user } = useSession();
   const router = useRouter();
+  const { stats, week: weekQuery, recent, workouts, workingSets } = useHomeData();
+  const [refreshing, setRefreshing] = useState(false);
 
-  const firstName = (user?.displayName ?? 'there').split(' ')[0];
-  const today = new Date();
-  const startOfYear = new Date(today.getFullYear(), 0, 1);
-  const weekNumber = Math.ceil(((today.getTime() - startOfYear.getTime()) / 86_400_000 + 1) / 7);
+  const reloadAll = useCallback(() => {
+    void stats.refetch();
+    void weekQuery.refetch();
+    void recent.refetch();
+  }, [stats, weekQuery, recent]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([stats.refetch(), weekQuery.refetch(), recent.refetch()]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [stats, weekQuery, recent]);
+
+  const onEndReached = useCallback(() => {
+    if (recent.hasNextPage && !recent.isFetchingNextPage) {
+      void recent.fetchNextPage();
+    }
+  }, [recent]);
+
+  const initialLoading = (stats.isPending && !stats.data) || (recent.isPending && !recent.data);
+  const failed =
+    (stats.isError && !stats.data) ||
+    (weekQuery.isError && !weekQuery.data) ||
+    (recent.isError && !recent.data && workouts.length === 0);
+
+  if (initialLoading) {
+    return (
+      <Screen padded={false}>
+        <HomeSkeleton />
+      </Screen>
+    );
+  }
+
+  if (failed || !stats.data) {
+    const error = (stats.error ?? weekQuery.error ?? recent.error) as Error | null;
+    return (
+      <Screen padded={false}>
+        <View style={styles.errorWrap}>
+          <Text style={[type.micro, { color: colors.faint }]}>COULD NOT LOAD</Text>
+          <Text style={[type.displayM, { color: colors.ink, marginTop: space.sm }]}>
+            Your week is out of reach
+          </Text>
+          <Text style={[type.body, { color: colors.muted, marginTop: space.sm }]}>
+            {error?.message ?? 'Check your connection and try again.'}
+          </Text>
+          <Button label="Try again" onPress={reloadAll} style={{ marginTop: space.xl }} />
+        </View>
+      </Screen>
+    );
+  }
+
+  const week = stats.data;
+  const latest = workouts[0];
+  const streakLabel = `${week.currentStreakWeeks}-week streak`;
+  const ticker = `${formatNumber(week.thisWeek.volumeKg)} KG LIFTED · ${week.thisWeek.count} ${
+    week.thisWeek.count === 1 ? 'SESSION' : 'SESSIONS'
+  } · ${formatNumber(workingSets)} ${workingSets === 1 ? 'SET' : 'SETS'}`;
 
   return (
     <Screen padded={false}>
-      <View style={styles.body}>
-        <View style={styles.topRow}>
-          <Text style={[type.micro, { color: colors.faint }]}>WEEK {weekNumber}</Text>
-          <Chip label="0-day streak" />
-        </View>
+      <FlatList
+        testID="home-list"
+        data={workouts}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <WorkoutRow workout={item} onPress={() => router.push(`/workout/${item.id}`)} />
+        )}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+          />
+        }
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.4}
+        ListHeaderComponent={
+          <View>
+            <View style={styles.topRow}>
+              <Text style={[type.micro, { color: colors.faint }]}>{weekLabel()}</Text>
+              <View style={[styles.streakPill, { backgroundColor: colors.okBg }]}>
+                <Text style={[type.micro, { color: colors.ok, letterSpacing: 0.6 }]}>
+                  {streakLabel.toUpperCase()}
+                </Text>
+              </View>
+            </View>
 
-        <Text style={[type.displayL, { color: colors.ink, marginTop: space.sm }]}>
-          This <Text style={{ fontFamily: fonts.displayItalic }}>week</Text>
-        </Text>
-
-        <View style={[styles.ticker, { backgroundColor: colors.ink }]}>
-          <Text style={[type.micro, styles.tickerText, { color: colors.inkOnPaper }]}>
-            0 KG LIFTED · 0 SESSIONS · 0 SETS
-          </Text>
-        </View>
-
-        <Card style={{ marginTop: space.xl }}>
-          <Text style={[type.micro, { color: colors.faint }]}>VOLUME</Text>
-          <Text style={[type.numeric, { color: colors.ink, marginTop: space.xs }]}>0</Text>
-          <Text style={[type.micro, { color: colors.faint, marginTop: space.xs }]}>
-            KG LIFTED · THIS WEEK
-          </Text>
-          <Text style={[type.small, { color: colors.muted, marginTop: space.lg }]}>
-            Hi {firstName} — the numbers arrive with MO-03 and GET /api/workouts/stats.
-          </Text>
-        </Card>
-
-        <View style={styles.tiles}>
-          <Card style={styles.tile}>
-            <Text style={[type.numeric, { color: colors.ink }]}>0</Text>
-            <Text style={[type.micro, { color: colors.faint, marginTop: space.sm }]}>SESSIONS</Text>
-          </Card>
-          <Card style={styles.tile}>
-            <Text style={[type.numeric, { color: colors.ink }]}>0</Text>
-            <Text style={[type.micro, { color: colors.faint, marginTop: space.sm }]}>
-              WORKING SETS
+            <Text style={[type.displayL, { color: colors.ink, marginTop: space.sm }]}>
+              This{' '}
+              <Text style={{ fontFamily: fonts.displayItalic }}>week</Text>
             </Text>
-          </Card>
-        </View>
 
-        <Card tone="ink" style={{ marginTop: space.md }}>
-          <View style={styles.latestRow}>
-            <Text style={[type.micro, { color: colors.inkOnPaper, opacity: 0.7 }]}>
-              LATEST SESSION
-            </Text>
-            <Ionicons name="chevron-forward" size={16} color={colors.inkOnPaper} />
+            <View style={[styles.ticker, { backgroundColor: colors.ink }]}>
+              <Text
+                style={[type.micro, { color: colors.inkOnPaper, letterSpacing: 1.4 }]}
+                numberOfLines={1}
+              >
+                {ticker}
+              </Text>
+            </View>
+
+            <Card style={{ marginTop: space.xl }}>
+              <Text style={[type.micro, { color: colors.faint }]}>VOLUME</Text>
+              <Text
+                style={[type.numeric, { color: colors.ink, marginTop: space.xs, fontSize: 40, lineHeight: 44 }]}
+              >
+                {formatNumber(week.thisWeek.volumeKg)}
+              </Text>
+              <Text style={[type.micro, { color: colors.faint, marginTop: space.xs }]}>
+                KG LIFTED · THIS WEEK
+              </Text>
+              <VolumeBars buckets={week.weeklyVolume} />
+            </Card>
+
+            <View style={styles.tiles}>
+              <Card style={styles.tile}>
+                <Text style={[type.numeric, { color: colors.ink }]}>
+                  {formatNumber(week.thisWeek.count)}
+                </Text>
+                <Text style={[type.micro, { color: colors.faint, marginTop: space.sm }]}>
+                  SESSIONS
+                </Text>
+              </Card>
+              <Card style={styles.tile}>
+                <Text style={[type.numeric, { color: colors.ink }]}>{formatNumber(workingSets)}</Text>
+                <Text style={[type.micro, { color: colors.faint, marginTop: space.sm }]}>
+                  WORKING SETS
+                </Text>
+              </Card>
+            </View>
+
+            {latest ? (
+              <Pressable
+                testID="latest-session"
+                accessibilityRole="button"
+                accessibilityLabel={`Latest session: ${latest.exerciseName}, ${sessionLine(latest)}`}
+                onPress={() => router.push(`/workout/${latest.id}`)}
+                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+              >
+                <Card tone="ink" style={{ marginTop: space.md }}>
+                  <View style={styles.latestRow}>
+                    <Text style={[type.micro, { color: colors.inkOnPaper, opacity: 0.7 }]}>
+                      LATEST SESSION
+                    </Text>
+                    <Ionicons name="chevron-forward" size={16} color={colors.inkOnPaper} />
+                  </View>
+                  <View style={[styles.latestRow, { marginTop: space.sm }]}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[type.title, { color: colors.inkOnPaper }]} numberOfLines={1}>
+                        {latest.exerciseName}
+                      </Text>
+                      <Text style={[type.small, { color: colors.inkOnPaper, opacity: 0.75, marginTop: 2 }]}>
+                        {sessionLine(latest)}
+                      </Text>
+                    </View>
+                    <Text style={[type.numeric, { color: colors.inkOnPaper }]}>
+                      {formatNumber(sessionVolume(latest))}
+                    </Text>
+                  </View>
+                </Card>
+              </Pressable>
+            ) : null}
+
+            <View style={styles.sectionRow}>
+              <Text style={[type.headline, { color: colors.ink }]}>Sessions</Text>
+              {workouts.length > 0 ? (
+                <Text style={[type.small, { color: colors.muted }]}>
+                  {formatNumber(recent.data?.pages[0]?.total ?? workouts.length)} total
+                </Text>
+              ) : null}
+            </View>
           </View>
-          <Text style={[type.title, { color: colors.inkOnPaper, marginTop: space.sm }]}>
-            No sessions yet
-          </Text>
-          <Text style={[type.small, { color: colors.inkOnPaper, opacity: 0.75, marginTop: space.xs }]}>
-            Tap + to log your first set.
-          </Text>
-        </Card>
-
-        <View style={styles.sectionRow}>
-          <Text style={[type.headline, { color: colors.ink }]}>Sessions</Text>
-          <Text style={[type.small, { color: colors.muted, textDecorationLine: 'underline' }]}>
-            See all
-          </Text>
-        </View>
-      </View>
+        }
+        ListEmptyComponent={
+          <View
+            style={[styles.emptyCard, { borderColor: colors.line, backgroundColor: colors.surface }]}
+          >
+            <Text style={[type.displayM, { color: colors.ink }]}>No sessions yet</Text>
+            <Text style={[type.body, { color: colors.muted, marginTop: space.sm }]}>
+              Log your first session and watch this week start to add up.
+            </Text>
+            <Button
+              testID="home-empty-cta"
+              label="Log your first session"
+              onPress={() => router.push('/workout/new')}
+              style={{ marginTop: space.xl }}
+            />
+          </View>
+        }
+        ListFooterComponent={
+          recent.isFetchingNextPage ? (
+            <ActivityIndicator
+              color={colors.accent}
+              style={{ marginVertical: space.xl }}
+              testID="home-loading-more"
+            />
+          ) : undefined
+        }
+      />
 
       <Pressable
         testID="home-fab"
         accessibilityRole="button"
         accessibilityLabel="Add workout"
-        onPress={() => router.push('/add')}
+        onPress={() => router.push('/workout/new')}
         style={({ pressed }) => [
           styles.fab,
           { backgroundColor: colors.btnBg, opacity: pressed ? 0.9 : 1 },
         ]}
       >
-        <Ionicons name="add" size={26} color={colors.btnInk} />
+        <Ionicons name="add" size={28} color={colors.btnInk} />
       </Pressable>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, padding: size.screenPad },
+  content: { padding: size.screenPad, paddingBottom: 130 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  streakPill: {
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+  },
   ticker: {
     marginTop: space.lg,
     paddingVertical: space.sm,
     paddingHorizontal: size.screenPad,
     marginHorizontal: -size.screenPad,
   },
-  tickerText: { letterSpacing: 1.6 },
   tiles: { flexDirection: 'row', gap: space.md, marginTop: space.md },
   tile: { flex: 1 },
   latestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -125,14 +279,22 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     justifyContent: 'space-between',
     marginTop: space.xxl,
+    marginBottom: space.xs,
   },
+  emptyCard: {
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 18,
+    marginTop: space.sm,
+  },
+  errorWrap: { flex: 1, padding: size.screenPad, justifyContent: 'center' },
   fab: {
     position: 'absolute',
     alignSelf: 'center',
-    bottom: space.xxl,
-    width: size.tabbar.fab,
-    height: size.tabbar.fab,
-    borderRadius: radius.pill,
+    bottom: 26,
+    width: 56,
+    height: 56,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
