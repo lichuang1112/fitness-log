@@ -1,0 +1,48 @@
+# Fitness Log — production stack (API + Caddy for automatic HTTPS).
+#
+#   cp .env.example .env    # then fill JWT_SECRET and DOMAIN
+#   docker compose up -d --build
+#   docker compose exec api npm run db:seed     # optional demo data
+#
+# The SQLite file lives in the named volume `fitness-data` (/data), so rebuilding or
+# restarting containers never touches the data.
+
+services:
+  api:
+    build:
+      context: ./server
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+        APT_MIRROR: ${APT_MIRROR:-deb.debian.org}
+        BUILD_FROM_SOURCE: ${BUILD_FROM_SOURCE:-false}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (openssl rand -hex 32)}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      DATABASE_FILE: /data/fitness.db
+    volumes:
+      - fitness-data:/data
+    expose:
+      - "4000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env — e.g. api.example.com or 43-1-2-3.sslip.io}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  fitness-data:
+  caddy-data:
+  caddy-config:

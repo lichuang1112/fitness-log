@@ -4,6 +4,7 @@ Frozen for the four-week build. Any change is a PR that updates this file **and*
 team chat; the mobile track codes against this document, not against the server source.
 
 - Base URL (dev): `http://localhost:4000`
+- Base URL (production): `https://<your-domain>` — on CloudBase 云托管 this is the service's default `https://<service>-<random>.ap-shanghai.app.tcloudbase.com`; fill it in after deploying (see [`deploy-cloudbase.md`](deploy-cloudbase.md))
 - All requests and responses are JSON (`Content-Type: application/json`).
 - Authenticated routes need `Authorization: Bearer <jwt>`.
 - Dates: `performed_at` is `YYYY-MM-DD`; timestamps are ISO-8601 UTC.

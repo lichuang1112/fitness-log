@@ -73,13 +73,25 @@ Full process, workload split and weekly milestones: [`docs/task-division.md`](do
 ```bash
 # API
 cd server && npm install && cp .env.example .env && npm run dev   # http://localhost:4000
+npm run db:seed                                                   # demo account, 20 workouts over 8 weeks
+npm test                                                          # Jest + Supertest (32 tests)
 
 # App
 cd mobile && npm install && npx expo start                        # scan the QR with Expo Go
 ```
 
+Demo login: `demo@fitnesslog.app` / `password123`.
+
 The app reads the API base URL from `mobile/.env` (`EXPO_PUBLIC_API_URL`). With Expo Go on a
-physical phone use your machine's LAN IP, not `localhost`.
+physical phone use your machine's LAN IP, not `localhost` — or point it at the deployed API.
+
+## Deployment
+
+The API deploys as a single container. For **Tencent CloudBase 云托管** — no server to rent,
+automatic HTTPS, SQLite persisted on a CFS disk — follow
+[`docs/deploy-cloudbase.md`](docs/deploy-cloudbase.md). Alternatives: Lighthouse/CVM with Docker
+Compose in [`docs/deploy-tencent.md`](docs/deploy-tencent.md), and Render/Railway in
+[`docs/deploy.md`](docs/deploy.md).
 
 ## API
 

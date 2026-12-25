@@ -1,9 +1,17 @@
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { closeDb, getDb } from './db/index.js';
+import { seedDemo } from './db/seed.js';
 
 // Fail fast: opening the database here creates the file and applies schema.sql.
 getDb();
+
+// Platforms without a shell (CloudBase 云托管, some hosted containers) can seed demo data by
+// setting SEED_DEMO=true for one deploy; seeding is idempotent and does nothing when it exists.
+const seedMode = process.env.SEED_DEMO;
+if (seedMode === 'true' || seedMode === 'reset') {
+  seedDemo({ reset: seedMode === 'reset' });
+}
 
 const app = createApp();
 const server = app.listen(config.port, () => {
