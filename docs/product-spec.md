@@ -80,8 +80,9 @@ The endpoint contract lives in [`docs/api.md`](api.md).
    sessions are easy to compare at a glance.
 3. **Fast feedback**: a new row appears within ~300 ms (optimistic update); rollback plus toast on
    failure; a light haptic on save and on a PR.
-4. **Dark + one accent**: background `#0B0F14`, card `#141A21`, accent lime `#C6F24E`, 16–20 px
-   radii, 16 px gutters.
+4. **Editorial visual system**: warm paper `#F2E9D7`, ink `#171006`, one vermilion accent `#E23A21`
+   — full values, type scale and rules in [`docs/design/tokens.json`](design/tokens.json) (v1.1).
+   (The earlier dark + lime direction is superseded; the dark palette is a P2 option.)
 5. **No dead ends**: every empty list has a CTA, every error has a retry, deleting always confirms.
 6. **Performance floor**: `getItemLayout` + memoised rows, 100-record list scrolls smoothly, cold
    start under 3 s on a mid-range Android device.
@@ -94,7 +95,8 @@ Stats shows the chart and streak → edit one session, delete another → show s
 
 ## 7. Decisions locked
 
-- Dark-first UI, English copy (the report and demo are in English).
+- Editorial light UI (warm paper + ink + vermilion; dark theme deferred to P2), English copy
+  (the report and demo are in English).
 - Streak counted in weeks.
 - Exercises are free text with autocomplete — no catalogue table.
 - Kilograms only; no unit switcher.

@@ -14,6 +14,7 @@
 | `previews/01-login.png` … `06-profile.png` | 六张 Editorial 定稿截图，报告和 README 直接引用 |
 | `tokens.json` | 唯一事实来源（颜色/字号/间距/组件/无障碍），v1.1.0 |
 | `tokens.md` | token 的人读版本 + 提测自检清单 |
+| `components.md` | 组件库：每个组件的结构、状态、token 绑定与移动端实现位置（DQ-02 的另一半） |
 
 ## 为什么是 Editorial
 
@@ -60,8 +61,8 @@
 
 | 位置 | 约定 |
 |---|---|
-| Tab bar | 中间圆形「＋」常驻，直接进 New session；Home / Profile 两侧 |
-| Home | `This week / Month` 分段控件，Month 为 P1（禁用但可见） |
+| Tab bar | Home / Stats / Profile 三个 tab（见 `components.md` §8 决策 D1）；「＋」FAB 右下悬浮进 New session，列表底部留 ≥96 padding |
+| Home | `This week / Month` 分段控件仅在原型中；Month 为 P1（禁用但可见），v1 不实现 |
 | Add | 左上 Cancel、右上无提交；底部固定主按钮；字段分三组 |
 | 详情 | 删除是破坏性操作，必须二次确认；返回不丢草稿 |
 | 反馈 | 保存成功：底部 toast「Logged · Bench Press 12×60」2.4s |
