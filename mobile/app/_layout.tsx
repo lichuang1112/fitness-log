@@ -62,9 +62,19 @@ function RootNavigator() {
         name="workout/new"
         options={{ headerShown: false, presentation: 'modal' }}
       />
+      <Stack.Screen
+        name="workout/edit/[id]"
+        options={{ headerShown: false, presentation: 'modal' }}
+      />
       <Stack.Screen name="workout/[id]" options={{ headerShown: true, title: 'Session' }} />
     </Stack>
   );
+}
+
+/** Status bar text follows the resolved theme (light text on the dark scheme). */
+function AppStatusBar() {
+  const { scheme } = useTheme();
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
 }
 
 export default function RootLayout() {
@@ -74,7 +84,7 @@ export default function RootLayout() {
         <ThemeProvider>
           <SafeAreaProvider>
             <ToastProvider>
-              <StatusBar style="dark" />
+              <AppStatusBar />
               <RootNavigator />
             </ToastProvider>
           </SafeAreaProvider>

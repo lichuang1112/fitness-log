@@ -26,6 +26,7 @@ export function StatsChart({ buckets }: { buckets: WeekBucket[] }) {
 
   const activeIndex = Math.min(Math.max(selected, 0), buckets.length - 1);
   const active = buckets[activeIndex];
+  if (!active) return null;
   const max = Math.max(1, ...buckets.map((bucket) => bucket.volumeKg));
 
   return (
