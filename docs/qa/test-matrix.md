@@ -106,6 +106,7 @@ All requests carry `Authorization: Bearer <token>`. Use user A to create, user B
 ## Summary
 
 - Cases defined: **42** (AUTH 10, WO 14, ST 5, MB 13).
-- Passed: 0 · Failed: 0 · Blocked: 42.
-- **Blocker:** the API from `feat/be-01-07-api` is not merged or deployed (#9). Once staging answers `GET /health` with 200, run sections 1–3 with curl/Postman, then section 4 on a device.
+- Automated API coverage: **32 Jest tests passing** (section 0); backend merged to `main` in PR #38 (`6fc4c2de16`).
+- Manual sheet: Passed 0 · Failed 0 · Blocked 42 (awaiting staging, #9).
+- **Blocker:** BE-09 (deploy) is not done; once staging answers `GET /health` with 200, run sections 1–3 with curl/Postman, then section 4 on a device.
 - Failures found in the first run will be opened as issues with the case ID in the title (`[ST-02] ...`) and linked in the Notes column.
