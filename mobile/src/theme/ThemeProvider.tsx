@@ -1,10 +1,11 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   InstrumentSerif_400Regular,
   InstrumentSerif_400Regular_Italic,
   useFonts,
 } from '@expo-google-fonts/instrument-serif';
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform, useColorScheme } from 'react-native';
 
 import {
   palette,
@@ -15,13 +16,14 @@ import {
 } from './tokens';
 
 /**
- * Theme provider — v1.1 Editorial.
+ * Theme provider — v1.1 Editorial with the MO-08 appearance switch.
  *
- * Serif is loaded from @expo-google-fonts/instrument-serif (400 + 400 italic, the
- * only two cuts the design uses). Until the files are ready the provider exposes the
- * documented fallback so the first paint is never blank: the tokens forbid shipping
- * with a system serif, not rendering with one for 200 ms.
+ * The preference is 'light' by default (the Editorial direction), and can be
+ * changed in Profile to system / dark / light. It is stored in AsyncStorage
+ * (a preference, not a credential) and restored on the next launch.
  */
+
+export type ThemeMode = 'system' | 'light' | 'dark';
 
 type TypeStyle = {
   fontFamily?: string;
@@ -34,12 +36,16 @@ type TypeStyle = {
 type ThemeContextValue = {
   colors: ThemeColors;
   scheme: ColorScheme;
+  /** The user's choice: system / light / dark. */
+  mode: ThemeMode;
+  setMode: (next: ThemeMode) => void;
   /** Merged text styles: display/numeric carry the serif, everything else the system sans. */
   type: Record<TypeName, TypeStyle>;
   /** Raw family names, for the few places a style needs italic or a one-off size. */
   fonts: { display: string; displayItalic: string; loaded: boolean };
-  setScheme: (next: ColorScheme) => void;
 };
+
+const THEME_KEY = 'fitnesslog.theme';
 
 const FALLBACK_SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia' });
 const FALLBACK_SERIF_ITALIC = Platform.select({
@@ -52,14 +58,42 @@ const SERIF_TOKENS: TypeName[] = ['displayXl', 'displayL', 'displayM', 'numeric'
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function isThemeMode(value: string | null): value is ThemeMode {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [loaded] = useFonts({
     InstrumentSerif_400Regular,
     InstrumentSerif_400Regular_Italic,
   });
-  const [override, setOverride] = useState<ColorScheme | null>(null);
+  const systemScheme = useColorScheme();
+  const [mode, setModeState] = useState<ThemeMode>('light');
 
-  const scheme: ColorScheme = override ?? 'light';
+  // Restore the saved preference once per launch.
+  useEffect(() => {
+    let alive = true;
+    AsyncStorage.getItem(THEME_KEY)
+      .then((stored) => {
+        if (alive && isThemeMode(stored)) setModeState(stored);
+      })
+      .catch(() => {
+        // Storage unavailable: keep the Editorial default.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const setMode = useCallback((next: ThemeMode) => {
+    setModeState(next);
+    AsyncStorage.setItem(THEME_KEY, next).catch(() => {
+      // A failed write only means the choice is not remembered; it still applies now.
+    });
+  }, []);
+
+  const scheme: ColorScheme =
+    mode === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : mode;
 
   const fonts = useMemo(
     () => ({
@@ -83,11 +117,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return built;
   }, [fonts]);
 
-  const setScheme = useCallback((next: ColorScheme) => setOverride(next), []);
-
   const value = useMemo<ThemeContextValue>(
-    () => ({ colors: palette[scheme], scheme, type, fonts, setScheme }),
-    [scheme, type, fonts, setScheme],
+    () => ({ colors: palette[scheme], scheme, mode, setMode, type, fonts }),
+    [scheme, mode, setMode, type, fonts],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
