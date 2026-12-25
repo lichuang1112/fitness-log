@@ -1,23 +1,41 @@
-# Test Plan — v1
+﻿# Test Plan 鈥?v1
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 Owner: lichuang1112 (QA). Status: draft, written ahead of [DQ-05](https://github.com/lichuang1112/fitness-log/issues/28) so the 12/16 integration day has a sheet to run against. Every case below is derived from [`api.md`](../api.md) and [`product-spec.md`](../product-spec.md); if a case and the contract disagree, the contract wins and this file is wrong.
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 1. Scope
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 **In scope (P0):** registration, login, session persistence, workouts CRUD, form validation, error handling, offline behaviour of the app shell.
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 **Out of scope for v1:** load/performance testing, penetration testing beyond the listed auth cases, iOS/Android matrix beyond two devices, P1 features (charts beyond Home tiles, smart prefill chip, export, dark/light switch).
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 2. Environments
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 | Env | API | App | Notes |
 | --- | --- | --- | --- |
 | `local` | `http://localhost:4000` | Expo Go on the developer's phone | default for case authoring |
 | `staging` | URL announced by BE-09 | Expo Go, `EXPO_PUBLIC_API_URL` pointed at staging | required before the 12/16 run |
 
-Device matrix (minimum): 1 × iPhone (iOS 17+) and 1 × Android (13+). Emulator runs do not count as a pass for touch flows.
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
+Device matrix (minimum): 1 脳 iPhone (iOS 17+) and 1 脳 Android (13+). Emulator runs do not count as a pass for touch flows.
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 ## 3. Severity
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 | Level | Meaning | Handling |
 | --- | --- | --- |
@@ -26,13 +44,23 @@ Device matrix (minimum): 1 × iPhone (iOS 17+) and 1 × Android (13+). Emulator 
 | **S3 minor** | Wrong copy, spacing, non-blocking error state | Batch into one polish PR |
 | **S4 cosmetic** | Alignment off by a few px | Only if time remains |
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 4. Entry / exit criteria
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 Enter the 12/16 run when: staging `/health` returns 200, `api.md` is current, and demo seed data exists.
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 Exit (week 1) when: every S1/S2 case passes, every failure has an issue, and [#24](https://github.com/lichuang1112/fitness-log/issues/24) is closed.
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 5. Auth matrix
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 | ID | Case | Steps | Expected |
 | --- | --- | --- | --- |
@@ -47,9 +75,15 @@ Exit (week 1) when: every S1/S2 case passes, every failure has an issue, and [#2
 | AUTH-09 | Token expiry | set `JWT_EXPIRES_IN=1s`, wait, call `me` | 401 `UNAUTHORIZED`; app logs out and returns to Login |
 | AUTH-10 | Rate limit | 10 failed logins in a row | 429 `RATE_LIMITED`; app shows the retry message, not a spinner |
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 6. Workouts matrix
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 Auth for all: `Authorization: Bearer <token>` from AUTH-05. Use user A for creation, user B to prove isolation.
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 | ID | Case | Steps | Expected |
 | --- | --- | --- | --- |
@@ -61,12 +95,16 @@ Auth for all: `Authorization: Bearer <token>` from AUTH-05. Use user A for creat
 | WO-06 | Pagination | `limit=2&offset=0`, then `offset=2` | no overlap, no duplicates, `total` stable |
 | WO-07 | Filter | `from`/`to` range, `exercise=bench` | only matching rows, case-insensitive |
 | WO-08 | Detail | GET `/:id` | 200 workout |
-| WO-09 | Cross-user read | user B GETs user A's id | 404 `NOT_FOUND` (not 403 — do not confirm existence) |
+| WO-09 | Cross-user read | user B GETs user A's id | 404 `NOT_FOUND` (not 403 鈥?do not confirm existence) |
 | WO-10 | Cross-user write | user B PATCH/DELETEs user A's id | 404, row unchanged |
 | WO-11 | Update | PATCH `weightKg` only | 200, other fields untouched, volume recalculated on next stats call |
 | WO-12 | Delete | DELETE `/:id` | 204, then GET returns 404, stats drop accordingly |
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 7. Mobile UX matrix
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 | ID | Case | Steps | Expected |
 | --- | --- | --- | --- |
@@ -79,16 +117,24 @@ Auth for all: `Authorization: Bearer <token>` from AUTH-05. Use user A for creat
 | MB-07 | 401 during use | expire the token, then pull to refresh | one silent re-auth attempt, otherwise back to Login |
 | MB-08 | Empty Home | fresh account, no workouts | empty state with "Log your first workout", no blank list |
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 8. Offline / degraded
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 | ID | Case | Expected |
 | --- | --- | --- |
 | OFF-01 | Airplane mode on Home | offline banner, cached list stays, no crash |
 | OFF-02 | Airplane mode, Save | draft kept, retry available after reconnect |
 | OFF-03 | Slow network (throttle 3G) | skeletons, no spinner longer than 10s, no double submit |
-| OFF-04 | API 500 | generic "Something went wrong. Try again." — never the raw body |
+| OFF-04 | API 500 | generic "Something went wrong. Try again." 鈥?never the raw body |
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 ## 9. API smoke block (copy-paste)
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 ```bash
 API=http://localhost:4000
@@ -101,18 +147,30 @@ curl -s -X POST $API/api/workouts -H "Authorization: Bearer $TOKEN" -H 'Content-
 curl -s $API/api/workouts -H "Authorization: Bearer $TOKEN" | jq '.total'
 ```
 
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
 ## 10. 12/16 integration run (30 minutes)
 
-1. `/health` on staging — 10s.
-2. AUTH-01 → AUTH-07 against staging — 5 min.
-3. MB-01 → MB-04 on both devices — 10 min.
-4. WO-01 → WO-12, one pass — 10 min.
-5. File every failure as an issue with the ID in the title — 5 min.
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
+1. `/health` on staging 鈥?10s.
+2. AUTH-01 鈫?AUTH-07 against staging 鈥?5 min.
+3. MB-01 鈫?MB-04 on both devices 鈥?10 min.
+4. WO-01 鈫?WO-12, one pass 鈥?10 min.
+5. File every failure as an issue with the ID in the title 鈥?5 min.
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 ## 11. Bug reports
 
-Title: `[AUTH-06] Wrong password returns 400 instead of 401`. Body: environment, device, steps, expected, actual, screenshot/log, severity. Issues without a test ID get closed with "cannot reproduce" — that rule keeps the matrix honest.
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
+
+Title: `[AUTH-06] Wrong password returns 400 instead of 401`. Body: environment, device, steps, expected, actual, screenshot/log, severity. Issues without a test ID get closed with "cannot reproduce" 鈥?that rule keeps the matrix honest.
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 ## 12. Regression pack
+
+> Execution sheet: [test-matrix.md](./test-matrix.md) (DQ-05, case-by-case actual/result columns).
 
 Re-run AUTH-01, AUTH-06, AUTH-09, WO-01, WO-09, MB-01, MB-04, OFF-02 before every demo and before submission. That is 8 cases, ~10 minutes.
