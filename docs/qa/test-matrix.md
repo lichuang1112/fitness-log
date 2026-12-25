@@ -9,8 +9,8 @@ and before the 1/8 submission.
 
 | Field | Value |
 | --- | --- |
-| Sheet version | 1.0 (2026-12-25) |
-| Last full run | **not yet** — blocked on the staging URL from BE-09 (#9) |
+| Sheet version | 1.1 (2026-12-25) |
+| Last full run | API sections 1–3 are covered by the automated Jest suite (section 0, PASS); the end-to-end run on the phone is still pending the staging URL from BE-09 (#9) |
 | Environment | `local` (Expo Go on dev phone + API on :4000) until staging exists |
 | Contract under test | [`docs/api.md`](../api.md) + [`docs/product-spec.md`](../product-spec.md) |
 | Result vocabulary | `PASS` / `FAIL` / `BLOCKED` / `N/A` |
@@ -21,6 +21,23 @@ and before the 1/8 submission.
 2. Run sections in order. Record the actual result and the result token in the row; a `FAIL` must link an issue in the Notes column.
 3. Mark a row `BLOCKED` only when a dependency is not deployed yet, and put the blocking issue in Notes.
 4. Save the filled sheet as `docs/qa/runs/YYYY-MM-DD.md` (copy of this file) so the Testing chapter has dated evidence.
+
+## 0. Automated API coverage (local, 2026-12-25)
+
+`server/src/__tests__/` (Jest + Supertest, run with `npm test` in `server/`) exercises the merged API
+against real Express and real SQLite — **32 tests, all passing**. It uses a test-only `node:sqlite`
+shim for `better-sqlite3` so no native build is needed. This proves the API behaviour of the cases
+below; the rows themselves stay `BLOCKED` until the same cases are re-run end-to-end against staging
+and the phone.
+
+| Matrix cases | Covered by | Result |
+| --- | --- | --- |
+| AUTH-01 … AUTH-08 | `auth.test.ts` | PASS |
+| WO-01 … WO-13 | `workouts.test.ts` | PASS (ST-02's this-week part and ST-04's top-5 also included) |
+| ST-01, ST-02 (this week), ST-04, ST-05 API numbers | `workouts.test.ts` | PASS |
+| Error envelope / malformed JSON / unknown route (WO-14) | `auth.test.ts` | PASS |
+| AUTH-09 (token expiry), AUTH-10 (rate limit 429), ST-03 (9-week boundary) | not automated — run manually once staging is up | — |
+| MB-01 … MB-13 | device pass, waits for staging (#9) | BLOCKED |
 
 ## 1. Authentication
 
