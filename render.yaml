@@ -1,0 +1,30 @@
+# Render Blueprint — one-click API deploy.
+#
+# A SQLite file needs a persistent disk or the data is lost on every deploy and restart,
+# so this service uses a paid instance (Starter) with a 1 GB disk. If you only need a
+# throwaway demo URL, set `plan: free` and delete the `disk:` block — just know that
+# `npm run db:seed` has to be run again after each deploy.
+services:
+  - type: web
+    name: fitness-log-api
+    runtime: node
+    plan: starter
+    rootDir: server
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_FILE
+        value: /var/data/fitness.db
+      - key: CORS_ORIGIN
+        value: "*"
+    disk:
+      name: fitness-log-data
+      mountPath: /var/data
+      sizeGB: 1

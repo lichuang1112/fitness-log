@@ -1,0 +1,6 @@
+# Caddy gets a Let's Encrypt certificate for $DOMAIN automatically and proxies to the API.
+# $DOMAIN comes from the DOMAIN variable in .env (see docker-compose.yml).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:4000
+}
