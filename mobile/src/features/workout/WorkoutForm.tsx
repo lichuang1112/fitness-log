@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   KeyboardAvoidingView,
@@ -19,7 +19,9 @@ import { z } from 'zod';
 import { ApiError } from '../../api/client';
 import {
   createWorkout,
+  lastWorkoutForExercise,
   listWorkouts,
+  updateWorkout,
   type CreateWorkoutInput,
   type Workout,
   type WorkoutList,
@@ -31,6 +33,8 @@ import { formatNumber } from '../../lib/format';
 import { radius, size, space } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeProvider';
 import { homeKeys } from '../home/useHomeData';
+import { workoutKeys } from './keys';
+import { PrefillChip } from './PrefillChip';
 import { Stepper } from './Stepper';
 
 /**
@@ -94,16 +98,28 @@ function uniqueNames(items: Workout[]): string[] {
   return names;
 }
 
+type MutationContext = {
+  previous?: { pages: WorkoutList[]; pageParams: number[] };
+  tempId?: number;
+};
+
 export function WorkoutForm({
+  mode = 'create',
+  initial,
   onCancel,
   onSaved,
 }: {
+  /** 'edit' reuses this form prefilled for MO-05. */
+  mode?: 'create' | 'edit';
+  /** The session being changed, required when mode is 'edit'. */
+  initial?: Workout;
   onCancel: () => void;
   onSaved: () => void;
 }) {
   const { colors, type, fonts } = useTheme();
   const toast = useToast();
   const queryClient = useQueryClient();
+  const isEdit = mode === 'edit' && initial !== undefined;
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -118,14 +134,23 @@ export function WorkoutForm({
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      exerciseName: '',
-      sets: 3,
-      reps: 10,
-      weightKg: '',
-      performedAt: todayDateOnly(),
-      notes: '',
-    },
+    defaultValues: initial
+      ? {
+          exerciseName: initial.exerciseName,
+          sets: initial.sets,
+          reps: initial.reps,
+          weightKg: String(initial.weightKg),
+          performedAt: initial.performedAt,
+          notes: initial.notes ?? '',
+        }
+      : {
+          exerciseName: '',
+          sets: 3,
+          reps: 10,
+          weightKg: '',
+          performedAt: todayDateOnly(),
+          notes: '',
+        },
     mode: 'onBlur',
     reValidateMode: 'onChange',
   });
@@ -153,6 +178,31 @@ export function WorkoutForm({
     return matches.slice(0, MAX_SUGGESTIONS);
   }, [allNames, suggestionQuery]);
 
+  // MO-06 — smart prefill. Once the exercise name settles, ask for the last session
+  // of that exercise (GET /api/workouts/last). The form is never blocked on it: the
+  // chip simply appears when history exists, and nothing is shown when it does not.
+  const [settledExercise, setSettledExercise] = useState('');
+  useEffect(() => {
+    const handle = setTimeout(() => setSettledExercise((exerciseName ?? '').trim()), 350);
+    return () => clearTimeout(handle);
+  }, [exerciseName]);
+
+  const prefill = useQuery({
+    queryKey: ['workouts', 'last', settledExercise.toLowerCase()],
+    queryFn: () => lastWorkoutForExercise(settledExercise),
+    enabled: !isEdit && settledExercise.length > 0 && settledExercise.length <= 60,
+    staleTime: 30_000,
+  });
+
+  const lastWorkout = !isEdit ? (prefill.data ?? null) : null;
+
+  const useLastWorkout = useCallback(() => {
+    if (!lastWorkout) return;
+    setValue('sets', lastWorkout.sets, { shouldValidate: true });
+    setValue('reps', lastWorkout.reps, { shouldValidate: true });
+    setValue('weightKg', String(lastWorkout.weightKg), { shouldValidate: true });
+  }, [lastWorkout, setValue]);
+
   const liveVolume = sets * reps * parseWeight(weightKg ?? '');
 
   const adjustWeight = useCallback(
@@ -164,9 +214,11 @@ export function WorkoutForm({
     [weightKg, setValue],
   );
 
-  const mutation = useMutation({
-    mutationFn: createWorkout,
-    onMutate: async (input: CreateWorkoutInput) => {
+  const mutation = useMutation<Workout, Error, CreateWorkoutInput, MutationContext>({
+    mutationFn: (input) =>
+      isEdit && initial ? updateWorkout(initial.id, input) : createWorkout(input),
+    onMutate: async (input) => {
+      if (isEdit) return {};
       await queryClient.cancelQueries({ queryKey: homeKeys.recent });
       const previous = queryClient.getQueryData<{ pages: WorkoutList[]; pageParams: number[] }>(
         homeKeys.recent,
@@ -207,19 +259,28 @@ export function WorkoutForm({
       } else {
         setBanner({ kind: 'banner', message: 'Could not save the session. Please try again.' });
       }
+      // MO-07: the optimistic row has been rolled back — say so instead of failing quietly.
+      toast.show(isEdit ? 'Could not update the session' : 'Could not save the session');
     },
-    onSuccess: (created, _input, context) => {
+    onSuccess: (saved, _input, context) => {
+      if (isEdit && initial) {
+        // Put the server row straight into the detail cache so Detail shows fresh data.
+        queryClient.setQueryData(workoutKeys.detail(initial.id), saved);
+        toast.show('Session updated');
+        onSaved();
+        return;
+      }
       queryClient.setQueryData(homeKeys.recent, (old?: { pages: WorkoutList[]; pageParams: number[] }) => {
         if (!old) return old;
         return {
           ...old,
           pages: old.pages.map((page) => ({
             ...page,
-            items: page.items.map((item) => (item.id === context?.tempId ? created : item)),
+            items: page.items.map((item) => (item.id === context?.tempId ? saved : item)),
           })),
         };
       });
-      toast.show(created.isPersonalRecord ? 'Session saved · new personal record' : 'Session saved');
+      toast.show(saved.isPersonalRecord ? 'Session saved · new personal record' : 'Session saved');
       onSaved();
     },
     onSettled: () => {
@@ -259,7 +320,9 @@ export function WorkoutForm({
         >
           <Text style={[type.body, { color: colors.ink }]}>Cancel</Text>
         </Pressable>
-        <Text style={[type.displayM, { color: colors.ink, fontSize: 26 }]}>New session</Text>
+        <Text style={[type.displayM, { color: colors.ink, fontSize: 26 }]}>
+          {isEdit ? 'Edit session' : 'New session'}
+        </Text>
         <View style={styles.headerSide} />
       </View>
 
@@ -328,6 +391,8 @@ export function WorkoutForm({
           {errors.exerciseName ? (
             <Text style={[styles.errorText, { color: colors.accent }]}>{errors.exerciseName.message}</Text>
           ) : null}
+
+          {lastWorkout ? <PrefillChip workout={lastWorkout} onUse={useLastWorkout} /> : null}
 
           {/* Date, sets, reps, weight */}
           <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.line }]}>
@@ -471,7 +536,7 @@ export function WorkoutForm({
         <View style={[styles.footer, { borderTopColor: colors.line, backgroundColor: colors.bg }]}>
           <Button
             testID="workout-save"
-            label={saving ? 'Saving…' : 'Save session'}
+            label={saving ? 'Saving…' : isEdit ? 'Save changes' : 'Save session'}
             onPress={submit}
             loading={saving}
             disabled={saving}
