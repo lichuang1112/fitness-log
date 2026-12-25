@@ -26,6 +26,7 @@ import type { LoginInput, RegisterInput, User } from '../api/auth';
  */
 
 const TOKEN_KEY = 'fitnesslog.jwt';
+const USER_KEY = 'fitnesslog.user';
 
 export type SessionStatus = 'restoring' | 'signedOut' | 'signedIn';
 
@@ -60,6 +61,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setExpiredNotice(notice);
     try {
       await SecureStore.deleteItemAsync(TOKEN_KEY);
+      await SecureStore.deleteItemAsync(USER_KEY);
     } catch {
       // Storage unavailable: the in-memory state is already cleared, which is enough.
     }
@@ -75,6 +77,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       await SecureStore.setItemAsync(TOKEN_KEY, nextToken, {
         keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
       });
+      // A cached copy lets the app open while the API is unreachable; the token is
+      // still only accepted by the server, this is just the name the UI greets.
+      await SecureStore.setItemAsync(USER_KEY, JSON.stringify(nextUser));
     } catch {
       // Worst case the session lasts until the app is closed; do not block the user.
     }
@@ -86,8 +91,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
     (async () => {
       let stored: string | null = null;
+      let cachedUser: User | null = null;
       try {
         stored = await SecureStore.getItemAsync(TOKEN_KEY);
+        const rawUser = await SecureStore.getItemAsync(USER_KEY);
+        if (rawUser) cachedUser = JSON.parse(rawUser) as User;
       } catch {
         stored = null;
       }
@@ -104,9 +112,22 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         setToken(stored);
         setUser(currentUser);
         setStatus('signedIn');
-      } catch {
+      } catch (error) {
         if (cancelled) return;
-        await dropSession(false);
+        // Only an authoritative 401 ends the session. A network failure while the API
+        // is down keeps the signed-in shell open with cached profile data, so Home can
+        // show its "could not load" state with a retry instead of throwing the user out.
+        if (error instanceof ApiError && error.status === 401) {
+          await dropSession(false);
+          return;
+        }
+        if (cachedUser) {
+          setToken(stored);
+          setUser(cachedUser);
+          setStatus('signedIn');
+        } else {
+          await dropSession(false);
+        }
       }
     })();
 
