@@ -80,9 +80,9 @@ The endpoint contract lives in [`docs/api.md`](api.md).
    sessions are easy to compare at a glance.
 3. **Fast feedback**: a new row appears within ~300 ms (optimistic update); rollback plus toast on
    failure; a light haptic on save and on a PR.
-4. **Editorial visual system**: warm paper `#F2E9D7`, ink `#171006`, one vermilion accent `#E23A21`
-   — full values, type scale and rules in [`docs/design/tokens.json`](design/tokens.json) (v1.1).
-   (The earlier dark + lime direction is superseded; the dark palette is a P2 option.)
+4. **Editorial visual system**: warm paper `#F2E9D7`, ink `#171006`, one vermilion accent `#C82D16`
+   — full values, type scale and rules in [`docs/design/tokens.json`](design/tokens.json) (v1.1.1).
+   (The earlier dark + lime direction is superseded; a dark theme is available in Profile &#8250; Appearance since MO-08.)
 5. **No dead ends**: every empty list has a CTA, every error has a retry, deleting always confirms.
 6. **Performance floor**: `getItemLayout` + memoised rows, 100-record list scrolls smoothly, cold
    start under 3 s on a mid-range Android device.
