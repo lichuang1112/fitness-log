@@ -238,3 +238,39 @@ export function distinctPerformedAtSince(userId: number, sinceDate: string): str
     .all({ userId, sinceDate }) as { performed_at: string }[];
   return rows.map((row) => row.performed_at);
 }
+
+/** First and most recent weight for one exercise (case-insensitive) — powers the Momentum card. */
+export function exerciseWeightRange(
+  userId: number,
+  exerciseName: string,
+): { firstWeightKg: number; latestWeightKg: number } | undefined {
+  const first = getDb()
+    .prepare(
+      `SELECT weight_kg FROM workouts
+       WHERE user_id = @userId AND lower(exercise_name) = lower(@exerciseName)
+       ORDER BY performed_at ASC, id ASC
+       LIMIT 1`,
+    )
+    .get({ userId, exerciseName }) as { weight_kg: number } | undefined;
+  if (!first) return undefined;
+  const latest = lastByExercise(userId, exerciseName);
+  if (!latest) return undefined;
+  return { firstWeightKg: first.weight_kg, latestWeightKg: latest.weight_kg };
+}
+
+/** Sessions and volume per weekday (0 = Monday … 6 = Sunday) — powers the "most active day" line. */
+export function weekdayActivity(
+  userId: number,
+): { weekday: number; count: number; volumeKg: number }[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT ((CAST(strftime('%w', performed_at) AS INTEGER) + 6) % 7) AS weekday,
+              COUNT(*) AS count, SUM(${VOLUME}) AS volume_kg
+       FROM workouts
+       WHERE user_id = @userId
+       GROUP BY weekday
+       ORDER BY weekday ASC`,
+    )
+    .all({ userId }) as { weekday: number; count: number; volume_kg: number }[];
+  return rows.map((row) => ({ weekday: row.weekday, count: row.count, volumeKg: row.volume_kg }));
+}

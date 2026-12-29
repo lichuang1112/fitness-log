@@ -14,6 +14,7 @@ import {
 
 import { Button, Card, Screen } from '../../src/components/ui';
 import { HomeSkeleton } from '../../src/features/home/HomeSkeleton';
+import { MomentumCard } from '../../src/features/home/MomentumCard';
 import { VolumeBars } from '../../src/features/home/VolumeBars';
 import { WorkoutRow, workoutRowHeight } from '../../src/features/home/WorkoutRow';
 import { useHomeData } from '../../src/features/home/useHomeData';
@@ -34,7 +35,7 @@ import { useTheme } from '../../src/theme/ThemeProvider';
 export default function HomeScreen() {
   const { colors, type, fonts } = useTheme();
   const router = useRouter();
-  const { stats, week: weekQuery, recent, workouts, workingSets } = useHomeData();
+  const { insights, stats, week: weekQuery, recent, workouts, workingSets } = useHomeData();
   const [refreshing, setRefreshing] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
 
@@ -64,15 +65,21 @@ export default function HomeScreen() {
   }, []);
 
   const reloadAll = useCallback(() => {
+    void insights.refetch();
     void stats.refetch();
     void weekQuery.refetch();
     void recent.refetch();
-  }, [stats, weekQuery, recent]);
+  }, [insights, stats, weekQuery, recent]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await Promise.all([stats.refetch(), weekQuery.refetch(), recent.refetch()]);
+      await Promise.all([
+        insights.refetch(),
+        stats.refetch(),
+        weekQuery.refetch(),
+        recent.refetch(),
+      ]);
     } finally {
       setRefreshing(false);
     }
@@ -202,6 +209,8 @@ export default function HomeScreen() {
                 </Text>
               </Card>
             </View>
+
+            {insights.data ? <MomentumCard insights={insights.data} /> : null}
 
             {latest ? (
               <Pressable

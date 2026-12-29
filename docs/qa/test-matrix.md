@@ -25,7 +25,7 @@ and before the 1/8 submission.
 ## 0. Automated API coverage (local, 2026-12-25)
 
 `server/src/__tests__/` (Jest + Supertest, run with `npm test` in `server/`) exercises the merged API
-against real Express and real SQLite — **32 tests, all passing**. It uses a test-only `node:sqlite`
+against real Express and real SQLite — **35 tests, all passing**. It uses a test-only `node:sqlite`
 shim for `better-sqlite3` so no native build is needed. This proves the API behaviour of the cases
 below; the rows themselves stay `BLOCKED` until the same cases are re-run end-to-end against staging
 and the phone.
@@ -84,6 +84,7 @@ All requests carry `Authorization: Bearer <token>`. Use user A to create, user B
 | ST-03 | Weekly buckets | create workout 9 weeks ago | not in `weeklyVolume`; 8 weeks ago appears oldest | — | BLOCKED | |
 | ST-04 | Top exercises | create 3 exercises with different counts | at most 5, ordered by session count | — | BLOCKED | |
 | ST-05 | Mobile stats screen | open Stats tab on the same account | four tiles, chart, top exercises match the API numbers | — | BLOCKED | DQ-03 landed; needs build |
+| ST-06 | Insights card | create 3 sessions this week and 1 five weeks ago, open Home | MOMENTUM card shows a positive % vs previous 4 weeks, top lift and most active day | — | BLOCKED | server covered by Jest; needs device |
 
 ## 4. Mobile UX and states
 
@@ -106,7 +107,7 @@ All requests carry `Authorization: Bearer <token>`. Use user A to create, user B
 ## Summary
 
 - Cases defined: **42** (AUTH 10, WO 14, ST 5, MB 13).
-- Automated API coverage: **32 Jest tests passing** (section 0); backend merged to `main` in PR #38 (`6fc4c2de16`).
+- Automated API coverage: **35 Jest tests passing** (section 0); backend merged to `main` in PR #38 (`6fc4c2de16`).
 - Manual sheet: Passed 0 · Failed 0 · Blocked 42 (awaiting staging, #9).
 - **Blocker:** BE-09 (deploy) is not done; once staging answers `GET /health` with 200, run sections 1–3 with curl/Postman, then section 4 on a device.
 - Failures found in the first run will be opened as issues with the case ID in the title (`[ST-02] ...`) and linked in the Notes column.

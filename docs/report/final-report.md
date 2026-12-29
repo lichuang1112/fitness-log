@@ -14,7 +14,7 @@ login, logging a workout (exercise, sets, reps, weight, date, optional notes), a
 Home, a history list, a detail view with edit and delete, and a statistics screen with an eight-week
 volume chart, the top five exercises and a weekly streak. The interface follows a token-driven design
 system called *Editorial* (v1.1.1) with verified WCAG AA contrast in both light and dark themes. The
-API is covered by 32 automated tests and a 42-case manual test matrix. This report describes the
+API is covered by 35 automated tests and a 43-case manual test matrix. This report describes the
 requirements, system design, implementation, testing and evaluation; the evaluation is completed
 with a five-to-eight participant usability study and reported in Section 6.
 
@@ -77,6 +77,7 @@ a preference for private data — the app has no social layer and stores only wh
 | --- | --- |
 | **P0** | Register/login; log workout; history list; detail; edit/delete; stats tiles; validation and error handling; loading/empty/error states |
 | **P1** | Smart prefill; 8-week volume chart; weekly streak; PR badge; exercise autocomplete; dark theme; top-5 exercises |
+| **Beyond the brief** | Momentum insights — 4-week volume trend, top-lift progression and most active weekday on Home (extra feature to show originality) |
 | **P2 (not built)** | Share-as-image card; rest timer; offline draft queue; CSV export |
 
 ### 2.4 Non-functional requirements
@@ -115,7 +116,7 @@ a preference for private data — the app has no social layer and stores only wh
 > - **Backend:** Express + TypeScript structure (`routes → controllers → services → db`), SQLite
 >   schema and migrations at boot, stats SQL (8 Monday-based weekly buckets, top-5 grouping,
 >   weekly streak), Zod schemas, error mapping, health check, seed script.
-> - **Backend tests:** Jest + Supertest suite (32 tests), in-memory database per test, ESM Jest
+> - **Backend tests:** Jest + Supertest suite (35 tests), in-memory database per test, ESM Jest
 >   config, `tsconfig.build.json` so tests stay out of `dist`, the test-only `node:sqlite` shim
 >   used because better-sqlite3 cannot build on the development Windows machine without MSVC.
 > - **Mobile:** six screens; WorkoutForm with autocomplete, steppers, validation, prefill chip and
@@ -129,9 +130,9 @@ a preference for private data — the app has no social layer and stores only wh
 
 > Fill from `docs/qa/test-plan.md`, `docs/qa/test-matrix.md` and the mobile test notes.
 > Known evidence to include:
-> - **Automated API tests:** 32/32 pass (auth 10, workouts 14, stats 5, contract/health/errors 3);
+> - **Automated API tests:** 35/35 pass (auth 10, workouts 17, stats 5, contract/health/errors 3);
 >   backend typecheck, lint and build clean.
-> - **Manual matrix:** 42 cases (auth 10, workouts 14, stats 5, mobile 13) with steps, expected and
+> - **Manual matrix:** 43 cases (auth 10, workouts 14, stats 6, mobile 13) with steps, expected and
 >   actual columns in `docs/qa/test-matrix.md`; device execution depends on the public staging URL
 >   (#9) — record the final pass/fail counts here.
 > - **Mobile checks:** `npm run typecheck` passes; real-device screenshots of the six screens and
@@ -209,7 +210,7 @@ only after the private journal experience is polished.
 ## 7 Conclusion
 
 Fitness Log delivers the v1 journal experience end to end: a six-screen Expo client, an
-Express/SQLite API with 32 automated tests, a documented and contrast-verified design system, and
+Express/SQLite API with 35 automated tests, a documented and contrast-verified design system, and
 a test matrix ready for device execution. **[Edit after usability data: restate the two or three
 numbers that answer the research goal — e.g. measured time to log a set, completion rate, contrast
 compliance — and the most important limitation.]**
@@ -218,7 +219,7 @@ compliance — and the most important limitation.]**
 
 | Member | Role | Main contributions | Report sections |
 | --- | --- | --- | --- |
-| Yao Liu (`lichuang1112`) | Design, QA, documentation | Editorial design system v1.1/v1.1.1, wireframes and clickable prototype, Stats screen, test matrix, 32 API tests, design QA, usability kit, README and this report frame | Abstract, Introduction, Requirements, Evaluation, editing |
+| Yao Liu (`lichuang1112`) | Design, QA, documentation | Editorial design system v1.1/v1.1.1, wireframes and clickable prototype, Stats screen, test matrix, 35 API tests, design QA, usability kit, README and this report frame | Abstract, Introduction, Requirements, Evaluation, editing |
 | Yaozu Liu (`yaozuliu`) | Backend | Express/TypeScript API, SQLite schema, auth, workout CRUD, prefill, stats, deploy kit and seed data | System Design, backend Implementation |
 | `[ToUrMoon — full name]` | Mobile | Expo client: auth, logging loop, detail/edit/delete, prefill chip, profile and theme switch; device testing | Mobile Implementation, Testing |
 

@@ -1,11 +1,17 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { getWorkoutStats, listWorkouts, type Workout } from '../../api/workouts';
+import {
+  getWorkoutInsights,
+  getWorkoutStats,
+  listWorkouts,
+  type Workout,
+} from '../../api/workouts';
 import { todayDateOnly, weekStartOf } from '../../lib/dates';
 
 /** Query keys live here so the Add form can update the exact same cache entries. */
 export const homeKeys = {
+  insights: ['workouts', 'insights'] as const,
   stats: ['workouts', 'stats'] as const,
   week: (weekStart: string) => ['workouts', 'week', weekStart] as const,
   recent: ['workouts', 'recent'] as const,
@@ -14,6 +20,7 @@ export const homeKeys = {
 export const RECENT_PAGE_SIZE = 20;
 
 export type HomeData = {
+  insights: ReturnType<typeof useInsights>;
   stats: ReturnType<typeof useWorkoutStats>;
   week: ReturnType<typeof useWeek>;
   recent: ReturnType<typeof useRecent>;
@@ -21,6 +28,10 @@ export type HomeData = {
   workingSets: number;
   weekStart: string;
 };
+
+function useInsights() {
+  return useQuery({ queryKey: homeKeys.insights, queryFn: getWorkoutInsights });
+}
 
 function useWorkoutStats() {
   return useQuery({ queryKey: homeKeys.stats, queryFn: getWorkoutStats });
@@ -52,6 +63,7 @@ function useRecent() {
  */
 export function useHomeData(): HomeData {
   const weekStart = weekStartOf();
+  const insights = useInsights();
   const stats = useWorkoutStats();
   const week = useWeek(weekStart);
   const recent = useRecent();
@@ -66,5 +78,5 @@ export function useHomeData(): HomeData {
     [week.data],
   );
 
-  return { stats, week, recent, workouts, workingSets, weekStart };
+  return { insights, stats, week, recent, workouts, workingSets, weekStart };
 }

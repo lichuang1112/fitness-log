@@ -7,6 +7,7 @@ import type {
   ListWorkoutsQuery,
   UpdateWorkoutInput,
 } from '../schemas/workouts.js';
+import { buildInsights } from '../services/insights.js';
 import { buildStats } from '../services/stats.js';
 import type { PublicUser } from '../models/user.js';
 
@@ -95,4 +96,8 @@ export const last: RequestHandler = (req, res) => {
 
 export const stats: RequestHandler = (req, res) => {
   res.json(buildStats(currentUserId(req)));
+};
+
+export const insights: RequestHandler = (req, res) => {
+  res.json(buildInsights(currentUserId(req)));
 };

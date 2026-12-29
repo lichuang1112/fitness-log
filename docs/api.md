@@ -134,6 +134,32 @@ Powers smart prefill.
 - `currentStreakWeeks`: consecutive weeks with ≥ 1 workout, ending with the current week (or the
   previous one if the current week is still empty).
 
+### `GET /api/workouts/insights`
+
+A "momentum" summary shown as a card at the top of Home; every field is derived from the
+user's own workouts and needs a Bearer token.
+
+```json
+{
+  "topExercise": {
+    "exerciseName": "Bench Press",
+    "sessions": 6,
+    "firstWeightKg": 55,
+    "latestWeightKg": 65,
+    "deltaKg": 10
+  },
+  "favoriteWeekday": { "weekday": 3, "label": "Thursday", "sessions": 12 },
+  "momentum": { "recentVolumeKg": 8400, "previousVolumeKg": 7200, "deltaPct": 16.7 }
+}
+```
+
+- `topExercise`: the exercise with the most sessions (all time, case-insensitive); `null` when
+  the user has no sessions. `deltaKg` is latest minus first logged weight.
+- `favoriteWeekday`: weekday with the most sessions (Monday = 0 … Sunday = 6; ties → higher
+  volume, then earlier weekday); `null` when empty.
+- `momentum`: volume of the last 4 Monday-based weeks (including the current one) compared with
+  the 4 weeks before that; `deltaPct` is `null` when the previous window has no volume.
+
 ## Non-goals for v1
 
 Refresh tokens, password reset, pagination cursors, bulk import, file uploads.
