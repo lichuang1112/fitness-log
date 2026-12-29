@@ -2,7 +2,7 @@
 
 > **方向已定：Editorial。** 暖纸 + 墨黑 + 朱红，衬线只用于标题和数字。
 > 冻结时间 2026-12-11，对应 issue [DQ-01 #24](https://github.com/lichuang1112/fitness-log/issues/24) 与 [DQ-02 #25](https://github.com/lichuang1112/fitness-log/issues/25)。
-> 旧的暗色主题（v1.0）作废，暗色作为 P2 功能降级到 Profile > Appearance，token 已预留。
+> 旧的暗色主题（v1.0）作废；暗色主题已在 MO-08 实现（Profile › Appearance：system / light / dark）。v1.1.1（2026-12-29）为无障碍对比度补丁，见 `design-qa.md`。
 
 ## 文件
 
@@ -12,7 +12,7 @@
 | `navigation.png` | 页面跳转图，P0 = 实线，P1 = 虚线 |
 | `prototype-v4.html` | 可点击高保真原型；顶部切换五个探索方向，正式方向是 Editorial |
 | `previews/01-login.png` … `06-profile.png` | 六张 Editorial 定稿截图，报告和 README 直接引用 |
-| `tokens.json` | 唯一事实来源（颜色/字号/间距/组件/无障碍），v1.1.0 |
+| `tokens.json` | 唯一事实来源（颜色/字号/间距/组件/无障碍），v1.1.1 |
 | `tokens.md` | token 的人读版本 + 提测自检清单 |
 | `components.md` | 组件库：每个组件的结构、状态、token 绑定与移动端实现位置（DQ-02 的另一半） |
 
@@ -20,7 +20,7 @@
 
 1. **和同类拉开差距**：健身 App 默认是暗色 + 荧光绿（我们最初的 v1 也是），评委一眼看过十几个同类；暖纸 + 衬线的编辑部风在同类里几乎没有。
 2. **数据更好读**：纸底上墨黑数字对比度 16:1，细线表格让组数/重量排成真正的表格，而不是卡片堆。
-3. **只用一种强调色**：朱红 `#E23A21` 只出现在激活 tab、品牌斜体、涨跌和删除；其余全靠字重和留白分层。
+3. **只用一种强调色**：朱红 `#C82D16` 只出现在激活 tab、品牌斜体、涨跌和删除；其余全靠字重和留白分层。
 4. **实现成本可控**：只多一个字体文件（约 90KB），没有渐变、没有毛玻璃、没有复杂阴影。
 
 ## 颜色
@@ -30,9 +30,9 @@
 | `bg` | `#F2E9D7` | 页面纸底 |
 | `surface` / `surfaceAlt` | `#FDF8EC` / `#FBF5E7` | 卡片 / 分组表单 |
 | `ink` | `#171006` | 文字、主按钮 |
-| `muted` / `faint` | `#6C5D45` / `#9E8F73` | 次要文字 / 装饰 |
+| `muted` / `faint` | `#6C5D45` / `#73654B` | 次要文字 / 装饰 |
 | `line` / `lineStrong` | `#E4D7BE` / `#C6B594` | hairline / 结构线 |
-| `accent` | `#E23A21` | 唯一强调色（朱红） |
+| `accent` | `#C82D16` | 唯一强调色（朱红） |
 
 ## 字体
 
@@ -88,4 +88,4 @@
 
 - **没有 Figma 文件**：原型是单个 HTML，评审用 `prototype-v4.html`，交付给开发的是 token + 截图。组里没有 Figma 席位，不为此单独买。
 - **P1 图表占位**：Home 保留虚线框「weekly volume chart — P1」，避免评委以为漏做。
-- **暗色主题**：P2，token 已冻结但本轮不实现。
+- **暗色主题**：已实现（MO-08，Profile › Appearance：system / light / dark），tokens 已同步。

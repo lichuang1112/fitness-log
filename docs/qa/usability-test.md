@@ -1,6 +1,6 @@
 # Usability test kit — DQ-06 (can run early on the prototype)
 
-The prototype in [`../design/prototype.html`](../design/prototype.html) is tappable now, so this test does not have to wait for the build. Run it in week 2 with 5 people, and again in week 4 on the real app with 5–8 people if time allows. Two rounds is better than one round with more people.
+The prototype in [`../design/prototype-v4.html`](../design/prototype-v4.html) is tappable now, so this test does not have to wait for the build. Run it in week 2 with 5 people, and again in week 4 on the real app with 5–8 people if time allows. Two rounds is better than one round with more people.
 
 ## What we are testing
 
@@ -91,3 +91,37 @@ Do not demonstrate anything. If someone is stuck for 60 seconds, note the timest
 ## What to do with a failed task
 
 A failed task is a finding, not a lost demo. If T3 fails for 4/5 people, that is the strongest evidence in the report that the Edit affordance is wrong — fix it and say so in the Evaluation section: "the first prototype hid Edit inside the list row; after moving it to the detail header, 5/5 participants found it."
+
+## Week 4 round: exit questionnaire (DQ-06 AC)
+
+After the three tasks, ask the participant to rate these five statements on a 5-point scale
+(1 = strongly disagree, 5 = strongly agree):
+
+| # | Statement |
+| --- | --- |
+| Q1 | Ease: the app was easy to use. |
+| Q2 | Clarity: the labels and numbers were clear. |
+| Q3 | Speed: logging a workout was quick. |
+| Q4 | Looks: the design is attractive. |
+| Q5 | Would use again: I would use this app again. |
+
+Then ask two open questions and record the answers verbatim:
+
+1. What was the most confusing moment, and what would you change?
+2. What would stop you from using this app every week?
+
+### Raw data table (fill one row per participant)
+
+| Participant | T1 | T2 | T3 | Q1 | Q2 | Q3 | Q4 | Q5 | Confusing moment | Would-use blocker |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P1 | | | | | | | | | | |
+| P2 | | | | | | | | | | |
+| P3 | | | | | | | | | | |
+| P4 | | | | | | | | | | |
+| P5 | | | | | | | | | | |
+
+### Summary template (goes into the report)
+
+- Task success: T1 __/5, T2 __/5, T3 __/5.
+- Mean rating: ease __, clarity __, speed __, looks __, would-use-again __.
+- Top three concrete fixes: 1) ____ 2) ____ 3) ____ — each either made in code (issue link) or parked in P1 with a reason.

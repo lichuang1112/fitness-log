@@ -1,7 +1,7 @@
 # Fitness Log · Design Tokens（v1.1 · Editorial）
 
 > 方向已定：**Editorial** 暖纸 + 墨黑 + 朱红。`docs/design/tokens.json` 是唯一事实来源，本文是给人看的版本。
-> 改动记录：v1.0 的暗色 / lime 方案作废；暗色主题降级为 P2。
+> 改动记录：v1.0 的暗色 / lime 方案作废；暗色主题已在 MO-08 实现（Profile › Appearance：system / light / dark）。v1.1.1 为无障碍对比度补丁。
 
 ## 1. 颜色
 
@@ -12,10 +12,10 @@
 | `surfaceAlt` | `#FBF5E7` | 分组卡（表单） |
 | `ink` | `#171006` | 标题、正文、主按钮底 |
 | `muted` | `#6C5D45` | 次要文字（≥13px 才可用） |
-| `faint` | `#9E8F73` | 分隔符上的微文字、禁用态（仅装饰） |
+| `faint` | `#73654B` | 微文字、字段名、占位符、未激活 tab（AA ≥ 4.5，v1.1.1 起） |
 | `line` / `lineStrong` | `#E4D7BE` / `#C6B594` | hairline / 结构线 |
-| `accent` | `#E23A21` | 唯一的强调色：激活 tab、品牌斜体、涨跌标记 |
-| `accentSoft` | `rgba(226,58,33,.12)` | chip 底 |
+| `accent` | `#C82D16` | 唯一的强调色：激活 tab、品牌斜体、涨跌标记（小字也过 AA 4.5） |
+| `accentSoft` | `rgba(200,45,22,.12)` | chip 底 |
 | `ok` / `info` | `#0B6B43` / `#1B2FA8` | 新 PR / P1 标记 |
 
 规则：一屏只用**一个**强调色；语义色只允许出现在 PR、错误、P1 三处。
