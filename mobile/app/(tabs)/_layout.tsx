@@ -60,9 +60,18 @@ export default function TabsLayout() {
         },
       })}
     >
-      <Tabs.Screen name="index" options={{ title: 'HOME' }} />
-      <Tabs.Screen name="stats" options={{ title: 'STATS' }} />
-      <Tabs.Screen name="profile" options={{ title: 'PROFILE' }} />
+      <Tabs.Screen
+        name="index"
+        options={{ title: 'HOME', tabBarAccessibilityLabel: 'Home tab' }}
+      />
+      <Tabs.Screen
+        name="stats"
+        options={{ title: 'STATS', tabBarAccessibilityLabel: 'Stats tab' }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{ title: 'PROFILE', tabBarAccessibilityLabel: 'Profile tab' }}
+      />
     </Tabs>
   );
 }

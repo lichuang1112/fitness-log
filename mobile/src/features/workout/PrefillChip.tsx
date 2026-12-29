@@ -45,9 +45,10 @@ const styles = StyleSheet.create({
   chip: {
     alignSelf: 'flex-start',
     borderRadius: radius.pill,
-    minHeight: 30,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: space.md,
-    paddingVertical: 5,
+    paddingVertical: 8,
     marginTop: space.sm,
   },
 });

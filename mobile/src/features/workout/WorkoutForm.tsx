@@ -333,6 +333,7 @@ export function WorkoutForm({
         <ScrollView
           contentContainerStyle={{ padding: size.screenPad, paddingBottom: space.xxl }}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
           {banner?.kind === 'banner' ? <Banner testID="workout-error" message={banner.message} /> : null}
@@ -346,6 +347,7 @@ export function WorkoutForm({
               render={({ field }) => (
                 <TextInput
                   testID="workout-exercise"
+                  accessibilityLabel="Exercise name"
                   placeholder="Bench Press"
                   placeholderTextColor={colors.faint}
                   value={field.value}
@@ -371,6 +373,8 @@ export function WorkoutForm({
                   <Pressable
                     key={name}
                     testID={`suggestion-${name}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Use ${name}`}
                     onPressIn={() => {
                       setValue('exerciseName', name, { shouldValidate: true });
                       setSuggestOpen(false);
@@ -457,6 +461,7 @@ export function WorkoutForm({
                 render={({ field }) => (
                   <TextInput
                     testID="workout-weight"
+                    accessibilityLabel="Weight in kilograms"
                     placeholder="60"
                     placeholderTextColor={colors.faint}
                     keyboardType="decimal-pad"
@@ -505,6 +510,7 @@ export function WorkoutForm({
               render={({ field }) => (
                 <TextInput
                   testID="workout-notes"
+                  accessibilityLabel="Notes"
                   placeholder="Optional — how it felt, tempo, RPE..."
                   placeholderTextColor={colors.faint}
                   value={field.value}
