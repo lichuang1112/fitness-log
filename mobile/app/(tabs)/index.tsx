@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  PixelRatio,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -14,7 +15,7 @@ import {
 import { Button, Card, Screen } from '../../src/components/ui';
 import { HomeSkeleton } from '../../src/features/home/HomeSkeleton';
 import { VolumeBars } from '../../src/features/home/VolumeBars';
-import { WorkoutRow } from '../../src/features/home/WorkoutRow';
+import { WorkoutRow, workoutRowHeight } from '../../src/features/home/WorkoutRow';
 import { useHomeData } from '../../src/features/home/useHomeData';
 import { formatNumber, sessionLine, sessionVolume } from '../../src/lib/format';
 import { weekLabel } from '../../src/lib/dates';
@@ -35,6 +36,32 @@ export default function HomeScreen() {
   const router = useRouter();
   const { stats, week: weekQuery, recent, workouts, workingSets } = useHomeData();
   const [refreshing, setRefreshing] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(0);
+
+  // MO-09: stable callbacks so React.memo(WorkoutRow) actually skips unchanged rows,
+  // and a getItemLayout whose offsets include the measured ListHeaderComponent height.
+  const openWorkout = useCallback((id: number) => router.push(`/workout/${id}`), [router]);
+  const renderItem = useCallback(
+    ({ item }: { item: (typeof workouts)[number] }) => (
+      <WorkoutRow workout={item} onPress={openWorkout} />
+    ),
+    [openWorkout],
+  );
+
+  const rowHeight = workoutRowHeight(PixelRatio.getFontScale());
+  const getItemLayout = useCallback(
+    (_data: ArrayLike<(typeof workouts)[number]> | null | undefined, index: number) => ({
+      length: rowHeight,
+      offset: headerHeight + rowHeight * index,
+      index,
+    }),
+    [rowHeight, headerHeight],
+  );
+
+  const onHeaderLayout = useCallback((event: { nativeEvent: { layout: { height: number } } }) => {
+    const next = Math.round(event.nativeEvent.layout.height);
+    setHeaderHeight((current) => (current === next ? current : next));
+  }, []);
 
   const reloadAll = useCallback(() => {
     void stats.refetch();
@@ -102,9 +129,13 @@ export default function HomeScreen() {
         testID="home-list"
         data={workouts}
         keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <WorkoutRow workout={item} onPress={() => router.push(`/workout/${item.id}`)} />
-        )}
+        renderItem={renderItem}
+        getItemLayout={getItemLayout}
+        initialNumToRender={8}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
+        windowSize={7}
+        removeClippedSubviews
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
         refreshControl={
@@ -118,7 +149,7 @@ export default function HomeScreen() {
         onEndReached={onEndReached}
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
-          <View>
+          <View onLayout={onHeaderLayout}>
             <View style={styles.topRow}>
               <Text style={[type.micro, { color: colors.faint }]}>{weekLabel()}</Text>
               <View style={[styles.streakPill, { backgroundColor: colors.okBg }]}>

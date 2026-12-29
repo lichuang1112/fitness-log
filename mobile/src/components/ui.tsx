@@ -72,6 +72,7 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       onPress={inactive ? undefined : onPress}
       style={({ pressed }) => [
@@ -139,6 +140,7 @@ export function TextField({
       >
         <TextInput
           testID={testID}
+          accessibilityLabel={label}
           placeholderTextColor={colors.faint}
           onFocus={(event) => {
             setFocused(true);

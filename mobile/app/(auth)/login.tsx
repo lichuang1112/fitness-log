@@ -250,6 +250,7 @@ export default function LoginScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={reveal ? 'Hide password' : 'Show password'}
                   hitSlop={12}
+                  style={styles.revealTarget}
                 >
                   <Text style={[type.small, { color: colors.muted, textDecorationLine: 'underline' }]}>
                     {reveal ? 'Hide' : 'Show'}
@@ -308,7 +309,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xl,
     paddingVertical: space.sm,
     borderRadius: radius.pill,
-    minHeight: 32,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -319,4 +320,5 @@ const styles = StyleSheet.create({
     marginBottom: space.lg,
   },
   dividerLine: { flex: 1, height: StyleSheet.hairlineWidth },
+  revealTarget: { minHeight: 44, minWidth: 56, alignItems: 'center', justifyContent: 'center' },
 });
