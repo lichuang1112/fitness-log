@@ -4,7 +4,7 @@ A minimal weight-training log: record exercise, sets, reps and weight in a few t
 history and weekly progress. Built for CS385FZ (Mobile Application Development) with **Expo + React
 Native** and an **Express + SQLite** API.
 
-**Status:** v1 build complete: the Expo/React Native app (six screens) and the Express/SQLite API (32 automated tests) are merged. Remaining before submission: staging deploy, device sweep, usability test, demo video and final report — see the [task board](https://github.com/lichuang1112/fitness-log/issues).
+**Status:** v1 build complete: the Expo/React Native app (six screens) and the Express/SQLite API (35 automated tests) are merged. Remaining before submission: staging deploy, device sweep, usability test, demo video and final report — see the [task board](https://github.com/lichuang1112/fitness-log/issues).
 
 ## Screens
 
@@ -38,6 +38,7 @@ Dark theme: [docs/screenshots/07-profile-dark.png](docs/screenshots/07-profile-d
 | History list | Done | Paged, pull-to-refresh, empty state |
 | Detail / edit / delete | Done | Delete with confirmation |
 | Stats | Done | Totals, 8-week buckets, streak, top exercises |
+| Momentum insights | Done (server tested; needs device check) | 4-week volume trend, top-lift progression, most active weekday on Home |
 | Smart prefill | Done | "Last time: 3×10 @ 60 kg" one tap to reuse |
 | PR badge | Done | New personal best highlighted on save |
 | Theme switch | Done | Editorial light default + dark; Profile › Appearance (system / light / dark) |
@@ -85,7 +86,7 @@ Full process, workload split and weekly milestones: [`docs/task-division.md`](do
 # API
 cd server && npm install && cp .env.example .env && npm run dev   # http://localhost:4000
 npm run db:seed                                                   # demo account, 20 workouts over 8 weeks
-npm test                                                          # Jest + Supertest (32 tests)
+npm test                                                          # Jest + Supertest (35 tests)
 
 # App
 cd mobile && npm install && npx expo start                        # scan the QR with Expo Go

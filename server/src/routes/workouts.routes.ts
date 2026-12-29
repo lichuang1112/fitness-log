@@ -16,6 +16,7 @@ workoutsRouter.use(requireAuth);
 
 // Literal paths must be registered before `/:id`, otherwise "stats" would be parsed as an id.
 workoutsRouter.get('/stats', workouts.stats);
+workoutsRouter.get('/insights', workouts.insights);
 workoutsRouter.get('/last', validateQuery(lastWorkoutQuerySchema), workouts.last);
 
 workoutsRouter.get('/', validateQuery(listWorkoutsQuerySchema), workouts.list);

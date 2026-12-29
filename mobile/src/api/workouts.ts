@@ -102,3 +102,35 @@ export async function getWorkoutStats(): Promise<WorkoutStats> {
   const { data } = await api.get<WorkoutStats>('/workouts/stats');
   return data;
 }
+
+export type TopExerciseInsight = {
+  exerciseName: string;
+  sessions: number;
+  firstWeightKg: number;
+  latestWeightKg: number;
+  deltaKg: number;
+};
+
+export type WeekdayInsight = {
+  weekday: number; // 0 = Monday … 6 = Sunday
+  label: string;
+  sessions: number;
+};
+
+export type MomentumInsight = {
+  recentVolumeKg: number;
+  previousVolumeKg: number;
+  deltaPct: number | null;
+};
+
+export type WorkoutInsights = {
+  topExercise: TopExerciseInsight | null;
+  favoriteWeekday: WeekdayInsight | null;
+  momentum: MomentumInsight;
+};
+
+/** GET /api/workouts/insights — powers the Momentum card on Home (v1.2). */
+export async function getWorkoutInsights(): Promise<WorkoutInsights> {
+  const { data } = await api.get<WorkoutInsights>('/workouts/insights');
+  return data;
+}

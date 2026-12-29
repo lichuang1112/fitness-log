@@ -29,6 +29,7 @@ describe('authentication', () => {
       request(app).get('/api/workouts'),
       request(app).post('/api/workouts').send(workoutBody()),
       request(app).get('/api/workouts/stats'),
+      request(app).get('/api/workouts/insights'),
       request(app).get('/api/workouts/last?exercise=Bench%20Press'),
       request(app).get('/api/workouts/1'),
     ];
@@ -286,5 +287,50 @@ describe('GET /api/workouts/stats', () => {
 
     const missingId = await request(app).get('/api/workouts/1').set(auth());
     expect(missingId.status).toBe(404);
+  });
+});
+
+describe('GET /api/workouts/insights', () => {
+  test('is empty for a new user', async () => {
+    const response = await request(app).get('/api/workouts/insights').set(auth(otherToken));
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      topExercise: null,
+      favoriteWeekday: null,
+      momentum: { recentVolumeKg: 0, previousVolumeKg: 0, deltaPct: null },
+    });
+  });
+
+  test('summarises the top exercise, favourite weekday and 4-week momentum', async () => {
+    await createWorkout({ exerciseName: 'Bench Press', sets: 4, reps: 10, weightKg: 60, performedAt: dateOnly(7) });
+    await createWorkout({ exerciseName: 'bench press', sets: 4, reps: 10, weightKg: 65, performedAt: dateOnly(0) });
+    await createWorkout({ exerciseName: 'Squat', sets: 1, reps: 1, weightKg: 100, performedAt: dateOnly(35) });
+
+    const response = await request(app).get('/api/workouts/insights').set(auth());
+    expect(response.status).toBe(200);
+
+    const weekday = (new Date().getDay() + 6) % 7;
+    const labels = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    expect(response.body).toEqual({
+      topExercise: {
+        exerciseName: 'Bench Press',
+        sessions: 2,
+        firstWeightKg: 60,
+        latestWeightKg: 65,
+        deltaKg: 5,
+      },
+      favoriteWeekday: { weekday, label: labels[weekday], sessions: 3 },
+      momentum: { recentVolumeKg: 5000, previousVolumeKg: 100, deltaPct: 4900 },
+    });
+  });
+
+  test('ignores other users and workouts older than the 8-week window for momentum', async () => {
+    await createWorkout({ exerciseName: 'Row', sets: 1, reps: 1, weightKg: 50, performedAt: dateOnly(70) });
+    await createWorkout({ exerciseName: 'Row', sets: 1, reps: 1, weightKg: 50, performedAt: dateOnly(0) }, otherToken);
+
+    const response = await request(app).get('/api/workouts/insights').set(auth());
+    expect(response.status).toBe(200);
+    expect(response.body.momentum).toEqual({ recentVolumeKg: 0, previousVolumeKg: 0, deltaPct: null });
+    expect(response.body.topExercise).toMatchObject({ exerciseName: 'Row', sessions: 1 });
   });
 });
