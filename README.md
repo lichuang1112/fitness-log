@@ -4,8 +4,7 @@ A minimal weight-training log: record exercise, sets, reps and weight in a few t
 history and weekly progress. Built for CS385FZ (Mobile Application Development) with **Expo + React
 Native** and an **Express + SQLite** API.
 
-**Status:** four-week build in progress. The work is broken into 33 claimable GitHub issues — see
-the [task board](https://github.com/lichuang1112/fitness-log/issues).
+**Status:** v1 build complete: the Expo/React Native app (six screens) and the Express/SQLite API (32 automated tests) are merged. Remaining before submission: staging deploy, device sweep, usability test, demo video and final report — see the [task board](https://github.com/lichuang1112/fitness-log/issues).
 
 ## Screens
 
@@ -18,18 +17,30 @@ the [task board](https://github.com/lichuang1112/fitness-log/issues).
 | 5 | **Stats** | Total sessions, total volume, 8-week volume chart, top-5 exercises |
 | 6 | **Profile** | Account, lifetime totals, theme switch, logout |
 
+## Screenshots
+
+| Login | Home | Add workout |
+|---|---|---|
+| ![Login](docs/screenshots/01-login.png) | ![Home](docs/screenshots/02-home.png) | ![Add workout](docs/screenshots/03-add-workout.png) |
+
+| Workout detail | Stats | Profile |
+|---|---|---|
+| ![Detail](docs/screenshots/04-workout-detail.png) | ![Stats](docs/screenshots/05-stats.png) | ![Profile](docs/screenshots/06-profile.png) |
+
+Dark theme: [docs/screenshots/07-profile-dark.png](docs/screenshots/07-profile-dark.png). Screenshots were taken on an Android phone in Expo Go; the small gear in the corner is a device-level overlay, not part of the app.
+
 ## Features
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Auth (JWT + bcrypt) | planned | Session persisted in SecureStore |
-| Workout logging | planned | Validated form, optimistic insert |
-| History list | planned | Paged, pull-to-refresh, empty state |
-| Detail / edit / delete | planned | Delete with confirmation |
-| Stats | planned | Totals, 8-week buckets, streak, top exercises |
-| Smart prefill | planned | "Last time: 3×10 @ 60 kg" one tap to reuse |
-| PR badge | planned | New personal best highlighted on save |
-| Dark-first theme | planned | System-aware plus manual switch |
+| Auth (JWT + bcrypt) | Done | Session persisted in SecureStore |
+| Workout logging | Done | Validated form, optimistic insert |
+| History list | Done | Paged, pull-to-refresh, empty state |
+| Detail / edit / delete | Done | Delete with confirmation |
+| Stats | Done | Totals, 8-week buckets, streak, top exercises |
+| Smart prefill | Done | "Last time: 3×10 @ 60 kg" one tap to reuse |
+| PR badge | Done | New personal best highlighted on save |
+| Theme switch | Done | Editorial light default + dark; Profile › Appearance (system / light / dark) |
 
 Scope, acceptance criteria and non-goals: [`docs/product-spec.md`](docs/product-spec.md).
 
@@ -44,7 +55,7 @@ Scope, acceptance criteria and non-goals: [`docs/product-spec.md`](docs/product-
 | API | Node.js + Express + TypeScript | Small, fast to build, easy to deploy |
 | Database | SQLite (better-sqlite3) | File-based, no service to provision |
 | Auth | JWT + bcrypt | Session tokens, hashed passwords |
-| Deployment | Render / Railway | Public HTTPS API with environment variables |
+| Deployment | Tencent CloudBase / Docker / Render | Single-container API, SQLite on a persistent disk; see `docs/deploy*.md` |
 
 ## Repository layout
 

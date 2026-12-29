@@ -17,12 +17,12 @@ export const palette = {
     ink: '#171006',
     inkOnPaper: '#F2E9D7',
     muted: '#6C5D45',
-    faint: '#9E8F73',
+    faint: '#73654B',
     line: '#E4D7BE',
     lineStrong: '#C6B594',
-    accent: '#E23A21',
+    accent: '#C82D16',
     accentInk: '#FDF8EC',
-    accentSoft: 'rgba(226, 58, 33, 0.12)',
+    accentSoft: 'rgba(200, 45, 22, 0.12)',
     info: '#1B2FA8',
     ok: '#0B6B43',
     okBg: '#E4EFE3',
@@ -30,7 +30,7 @@ export const palette = {
     btnInk: '#F2E9D7',
     stepperBg: 'rgba(23, 16, 6, 0.05)',
   },
-  /** P2 only: Profile > Appearance. Values frozen, not implemented in v1. */
+  /** Dark theme — implemented in MO-08 (Profile > Appearance: system / light / dark). */
   dark: {
     bg: '#14110C',
     surface: '#1E1912',
@@ -38,7 +38,7 @@ export const palette = {
     ink: '#F2E9D7',
     inkOnPaper: '#14110C',
     muted: '#B6A588',
-    faint: '#8A7A61',
+    faint: '#928269',
     line: '#3A3226',
     lineStrong: '#4A4030',
     accent: '#FF5A3C',
